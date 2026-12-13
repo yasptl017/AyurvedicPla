@@ -129,6 +129,11 @@ class PatientHistory extends Model implements Eventable
         return $this->hasOne(AstavidhyaPariksha::class, 'PatientHistoryId');
     }
 
+    public function fungalInfection(): HasOne
+    {
+        return $this->hasOne(FungalInfection::class, 'PatientHistoryId');
+    }
+
     public function toCalendarEvent(): CalendarEvent
     {
         return CalendarEvent::make($this)

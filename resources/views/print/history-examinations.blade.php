@@ -135,6 +135,21 @@
         ['label' => 'Remark', 'value' => $textOrDash($ashta?->Remark)],
     ];
 
+    $fungal = $history->fungalInfection;
+    $fungalLabels = fn (?array $values, array $options): string => \App\Models\FungalInfection::labelsFor($values, $options) ?: '-';
+
+    $fungalRows = [
+        ['label' => 'કેટલા સમય થી', 'value' => $textOrDash($fungal?->Since)],
+        ['label' => 'ઘર માં બીજું કોઈને', 'value' => $yesNo($fungal?->FamilyMemberAffected)],
+        ['label' => 'ક્યાં ભાગ માં છે', 'value' => $fungalLabels($fungal?->AffectedAreas, \App\Models\FungalInfection::AFFECTED_AREAS)],
+        ['label' => 'દવા લીધી છે', 'value' => $fungalLabels($fungal?->PreviousTreatments, \App\Models\FungalInfection::PREVIOUS_TREATMENTS)],
+        ['label' => 'કેટલો સમય', 'value' => $textOrDash($fungal?->PreviousTreatmentDuration)],
+        ['label' => 'બીજી કોઈ દવા ચાલુ છે', 'value' => $fungalLabels($fungal?->OngoingMedicines, \App\Models\FungalInfection::ONGOING_MEDICINES)],
+        ['label' => 'દૂધ', 'value' => $fungalLabels($fungal?->MilkTimings, \App\Models\FungalInfection::MILK_TIMINGS)],
+        ['label' => 'ખોરાક', 'value' => $fungalLabels($fungal?->FoodHabits, \App\Models\FungalInfection::FOOD_HABITS)],
+        ['label' => 'Remark', 'value' => $textOrDash($fungal?->Remark)],
+    ];
+
     $responses = $hetu?->Responses ?? [];
     $r = fn (string $key): ?string => filled($responses[$key] ?? null) ? (string) $responses[$key] : null;
     $rBool = fn (string $key): string => filled($responses[$key] ?? null) ? 'Yes' : 'No';
@@ -256,6 +271,31 @@
             <table class="exam-table exam-table--two-col">
                 <tbody>
                 @foreach (array_chunk($ashtaRows, 2) as $pair)
+                    <tr>
+                        <th>{{ $pair[0]['label'] }}</th>
+                        <td>{{ $pair[0]['value'] }}</td>
+                        @if (isset($pair[1]))
+                            <th>{{ $pair[1]['label'] }}</th>
+                            <td>{{ $pair[1]['value'] }}</td>
+                        @else
+                            <th></th>
+                            <td></td>
+                        @endif
+                    </tr>
+                @endforeach
+                </tbody>
+            </table>
+        @endif
+    </div>
+
+    <div class="exam-section">
+        <h2 class="exam-section__title">Fungal Infection</h2>
+        @if (! $fungal)
+            <p class="exam-empty">No Fungal Infection data recorded.</p>
+        @else
+            <table class="exam-table exam-table--two-col">
+                <tbody>
+                @foreach (array_chunk($fungalRows, 2) as $pair)
                     <tr>
                         <th>{{ $pair[0]['label'] }}</th>
                         <td>{{ $pair[0]['value'] }}</td>

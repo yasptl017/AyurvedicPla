@@ -56,6 +56,7 @@
     $rogaData = $extractFilledFields($record->rogaPariksa);
     $hetuData = $extractFilledFields($record->hetuPariksa);
     $astavidhyaData = $extractFilledFields($record->astavidhyaPariksha);
+    $fungalInfectionData = $extractFilledFields($record->fungalInfection);
 
     $enteredPanchakarmaDetails = $record->panchakarmas
         ->mapWithKeys(fn ($item) => [$item->Id => $item->pivot?->Detail])
@@ -116,6 +117,9 @@
     if (! empty($astavidhyaData)) {
         $detailButtons['astavidhya_pariksha'] = 'Astavidhya Pariksha';
     }
+    if (! empty($fungalInfectionData)) {
+        $detailButtons['fungal_infection'] = 'Fungal Infection';
+    }
     if ($patientReports->isNotEmpty()) {
         $detailButtons['patient_reports'] = 'Patient Reports';
     }
@@ -148,6 +152,7 @@
             roga_pariksa: 'RogaPariska',
             hetu_pariksa: 'HetuPariksa',
             astavidhya_pariksha: 'Astavidhya Pariksha',
+            fungal_infection: 'Fungal Infection',
         },
         setDetailModal(tab) {
             this.detailModal = tab;
@@ -335,6 +340,7 @@
                         <span x-show="detailModal === 'roga_pariksa'">Roga Pariksa</span>
                         <span x-show="detailModal === 'hetu_pariksa'">Hetu Pariksa</span>
                         <span x-show="detailModal === 'astavidhya_pariksha'">Astavidhya Pariksha</span>
+                        <span x-show="detailModal === 'fungal_infection'">Fungal Infection</span>
                         <span x-show="detailModal === 'patient_reports'">Patient Reports</span>
                         <span x-show="detailModal === 'sketches'">Sketches</span>
                         <span x-show="detailModal === 'captures'">Captures</span>

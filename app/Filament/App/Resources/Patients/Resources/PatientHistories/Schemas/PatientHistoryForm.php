@@ -930,6 +930,14 @@ class PatientHistoryForm
                             AstavidhyaParikshaForm::configure(),
                         ]),
 
+                    Tabs\Tab::make('FungalInfection')
+                        ->label('Fungal Infection')
+                        ->badge(fn (?PatientHistory $record) => self::hasFilledFields($record?->fungalInfection) ? '●' : null)
+                        ->badgeColor('danger')
+                        ->schema([
+                            FungalInfectionForm::configure(),
+                        ]),
+
                     Tabs\Tab::make('Patient Reports')
                         ->badge(fn (?PatientHistory $record) => $record?->patientRecords()->exists() ? '●' : null)
                         ->badgeColor('danger')

@@ -53,6 +53,7 @@ class HistoryRelationManager extends RelationManager
                 'panchakarmas:Id,Name',
                 'rogaPariksa',
                 'hetuPariksa',
+                'fungalInfection',
                 'patientRecords',
                 'sketches',
                 'captures',

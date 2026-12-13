@@ -23,7 +23,7 @@ Route::get('/orders/{history}/print-meds', function (PatientHistory $history) {
 })->name('order.print-meds');
 
 Route::get('/orders/{history}/print-examinations', function (PatientHistory $history) {
-    $history->load(['patient', 'rogaPariksa', 'hetuPariksa', 'astavidhyaPariksha']);
+    $history->load(['patient', 'rogaPariksa', 'hetuPariksa', 'astavidhyaPariksha', 'fungalInfection']);
 
     return view('print.history-examinations', ['history' => $history, 'patient' => $history->patient]);
 })->name('order.print-examinations');
