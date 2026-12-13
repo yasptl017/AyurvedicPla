@@ -53,8 +53,10 @@ class PatientForm
                 TextInput::make('consultation_fees_amount')
                     ->label('Consultation Fees Amount')
                     ->numeric()
-                    ->default(0)
-                    ->required()
+                    ->minValue(0)
+                    ->placeholder('0')
+                    ->formatStateUsing(fn (mixed $state): mixed => (float) $state > 0 ? $state : null)
+                    ->dehydrateStateUsing(fn (mixed $state): float => (float) ($state ?? 0))
                     ->disabled(fn (Get $get): bool => $get('consultation_fees_type') === 'Free')
                     ->dehydrated(),
                 DatePicker::make('BirthDate')
