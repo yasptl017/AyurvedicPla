@@ -53,7 +53,7 @@
                                 <div class="flex flex-wrap gap-6">
                                     @foreach(['Yes', 'No'] as $opt)
                                         <label class="flex items-center gap-3 cursor-pointer group">
-                                            <x-filament::input.radio value="{{ strtolower($opt) }}"
+                                            <x-filament::input.radio class="shrink-0" value="{{ strtolower($opt) }}"
                                                                      x-model="responses.Question2_ExcerciseYestNo"/>
                                             <span
                                                 class="text-sm font-medium text-gray-700 dark:text-gray-300 group-hover:text-primary-600 transition-colors">{{ $opt }}</span>
@@ -88,7 +88,7 @@
                                     ] as $key => $lbl)
                                         <label
                                             class="flex items-center gap-3 p-3 rounded-lg border border-gray-100 dark:border-white/5 bg-gray-50/50 dark:bg-white/5 cursor-pointer hover:bg-gray-100 dark:hover:bg-white/10 transition-colors">
-                                            <x-filament::input.checkbox x-model="responses.Question3_{{ $key }}"/>
+                                            <x-filament::input.checkbox class="shrink-0" x-model="responses.Question3_{{ $key }}"/>
                                             <span class="text-sm text-gray-900 dark:text-gray-100">{{ $lbl }}</span>
                                         </label>
                                     @endforeach
@@ -108,7 +108,7 @@
                                 <div class="flex gap-8">
                                     @foreach(['Yes', 'No'] as $opt)
                                         <label class="flex items-center gap-3 cursor-pointer group">
-                                            <x-filament::input.radio value="{{ $opt }}"
+                                            <x-filament::input.radio class="shrink-0" value="{{ $opt }}"
                                                                      x-model="responses.Question4_TobacoMorningYesNo"/>
                                             <span
                                                 class="text-sm font-medium text-gray-700 dark:text-gray-300 group-hover:text-primary-600">{{ $opt }}</span>
@@ -130,12 +130,12 @@
                                             class="text-xs font-bold uppercase tracking-wider text-gray-400">Response</span>
                                         <div class="flex gap-6">
                                             <label class="flex items-center gap-2">
-                                                <x-filament::input.radio value="Yes"
+                                                <x-filament::input.radio class="shrink-0" value="Yes"
                                                                          x-model="responses.Question5_WaterMorningYesNo"/>
                                                 <span class="text-sm">Yes</span>
                                             </label>
                                             <label class="flex items-center gap-2">
-                                                <x-filament::input.radio value="No"
+                                                <x-filament::input.radio class="shrink-0" value="No"
                                                                          x-model="responses.Question5_WaterMorningYesNo"/>
                                                 <span class="text-sm">No</span>
                                             </label>
@@ -145,12 +145,12 @@
                                         <span class="text-xs font-bold uppercase tracking-wider text-gray-400">Water Type</span>
                                         <div class="flex gap-6">
                                             <label class="flex items-center gap-2">
-                                                <x-filament::input.radio value="Cold"
+                                                <x-filament::input.radio class="shrink-0" value="Cold"
                                                                          x-model="responses.Question5_WaterMorningType"/>
                                                 <span class="text-sm">ઠંડુ (Cold)</span>
                                             </label>
                                             <label class="flex items-center gap-2">
-                                                <x-filament::input.radio value="Hot"
+                                                <x-filament::input.radio class="shrink-0" value="Hot"
                                                                          x-model="responses.Question5_WaterMorningType"/>
                                                 <span class="text-sm">ગરમ (Hot)</span>
                                             </label>
@@ -190,7 +190,7 @@
                                     @endphp
                                     @foreach($q6Opts as $val => $lbl)
                                         <label class="flex items-center gap-3 cursor-pointer group">
-                                            <x-filament::input.radio value="{{ $val }}" name="Question6_LatrineTime"
+                                            <x-filament::input.radio class="shrink-0" value="{{ $val }}" name="Question6_LatrineTime"
                                                                      x-model="responses.Question6_LatrineTime"/>
                                             <span
                                                 class="text-sm font-medium text-gray-700 dark:text-gray-300 group-hover:text-primary-600 transition-colors">{{ $lbl }}</span>
@@ -207,13 +207,13 @@
                                 </label>
                                 <div class="flex flex-wrap gap-6">
                                     <label class="flex items-center gap-3 cursor-pointer group">
-                                        <x-filament::input.radio value="BeforeBreakFast" name="Question7_BathBeforeOrAfterBreakFast"
+                                        <x-filament::input.radio class="shrink-0" value="BeforeBreakFast" name="Question7_BathBeforeOrAfterBreakFast"
                                                                  x-model="responses.Question7_BathBeforeOrAfterBreakFast"/>
                                         <span
                                             class="text-sm font-medium text-gray-700 dark:text-gray-300 group-hover:text-primary-600 transition-colors">નાસ્તા પહેલા (Before Breakfast)</span>
                                     </label>
                                     <label class="flex items-center gap-3 cursor-pointer group">
-                                        <x-filament::input.radio value="AfterBreakFast" name="Question7_BathBeforeOrAfterBreakFast"
+                                        <x-filament::input.radio class="shrink-0" value="AfterBreakFast" name="Question7_BathBeforeOrAfterBreakFast"
                                                                  x-model="responses.Question7_BathBeforeOrAfterBreakFast"/>
                                         <span
                                             class="text-sm font-medium text-gray-700 dark:text-gray-300 group-hover:text-primary-600 transition-colors">નાસ્તા પછી (After Breakfast)</span>
@@ -241,7 +241,7 @@
                                 <div class="flex gap-8">
                                     @foreach(['Yes', 'No'] as $opt)
                                         <label class="flex items-center gap-3 cursor-pointer group">
-                                            <x-filament::input.radio value="{{ $opt }}"
+                                            <x-filament::input.radio class="shrink-0" value="{{ $opt }}"
                                                                      x-model="responses.Question9_BreakFastYesNo"/>
                                             <span class="text-sm">{{ $opt }}</span>
                                         </label>
@@ -258,7 +258,7 @@
                                 <div class="flex gap-8">
                                     @foreach(['Yes', 'No'] as $opt)
                                         <label class="flex items-center gap-3 cursor-pointer">
-                                            <x-filament::input.radio value="{{ $opt }}"
+                                            <x-filament::input.radio class="shrink-0" value="{{ $opt }}"
                                                                      x-model="responses.Question10_BreakFastYesNo"/>
                                             <span class="text-sm">{{ $opt }}</span>
                                         </label>
@@ -292,7 +292,7 @@
                                     @foreach($q11Opts as $key => $lbl)
                                         <label
                                             class="flex items-center gap-3 p-2 rounded hover:bg-gray-50 dark:hover:bg-white/5 transition-colors cursor-pointer">
-                                            <x-filament::input.checkbox x-model="responses.Question11_{{ $key }}"/>
+                                            <x-filament::input.checkbox class="shrink-0" x-model="responses.Question11_{{ $key }}"/>
                                             <span class="text-sm">{{ $lbl }}</span>
                                         </label>
                                     @endforeach
@@ -307,12 +307,12 @@
                                 </label>
                                 <div class="flex gap-6 pb-2 border-b dark:border-white/5">
                                     <label class="flex items-center gap-2">
-                                        <x-filament::input.radio value="Yes"
+                                        <x-filament::input.radio class="shrink-0" value="Yes"
                                                                  x-model="responses.Question12_TeaOnlyYesNo"/>
                                         <span class="text-sm">Yes</span>
                                     </label>
                                     <label class="flex items-center gap-2">
-                                        <x-filament::input.radio value="No"
+                                        <x-filament::input.radio class="shrink-0" value="No"
                                                                  x-model="responses.Question12_TeaOnlyYesNo"/>
                                         <span class="text-sm">No</span>
                                     </label>
@@ -343,7 +343,7 @@
                                 <div class="flex gap-8">
                                     @foreach(['Yes', 'No'] as $opt)
                                         <label class="flex items-center gap-3 cursor-pointer">
-                                            <x-filament::input.radio value="{{ $opt }}"
+                                            <x-filament::input.radio class="shrink-0" value="{{ $opt }}"
                                                                      x-model="responses.Question13_NutsYesNo"/>
                                             <span class="text-sm">{{ $opt }}</span>
                                         </label>
@@ -387,7 +387,7 @@
                                     @foreach($q15Opts as $key => $lbl)
                                         <label
                                             class="flex items-center gap-3 p-3 rounded-lg border dark:border-white/5 cursor-pointer">
-                                            <x-filament::input.checkbox x-model="responses.Question15_{{ $key }}"/>
+                                            <x-filament::input.checkbox class="shrink-0" x-model="responses.Question15_{{ $key }}"/>
                                             <span class="text-sm">{{ $lbl }}</span>
                                         </label>
                                     @endforeach
@@ -403,7 +403,7 @@
                                 <div class="flex gap-8 mb-2">
                                     @foreach(['yes', 'no'] as $opt)
                                         <label class="flex items-center gap-2">
-                                            <x-filament::input.radio value="{{ $opt }}"
+                                            <x-filament::input.radio class="shrink-0" value="{{ $opt }}"
                                                                      x-model="responses.Question16_FruitYesNo"/>
                                             <span class="text-sm">{{ ucfirst($opt) }}</span>
                                         </label>
@@ -439,11 +439,11 @@
                                             class="text-sm font-medium">બોપરે ભૂખ લાગી હોય છે ? (Hungry at Lunch?)</span>
                                         <div class="flex gap-4">
                                             <label class="flex items-center gap-2">
-                                                <x-filament::input.radio value="yes"
+                                                <x-filament::input.radio class="shrink-0" value="yes"
                                                                          x-model="responses.Question18_LunchHugreyYesNo"/>
                                                 <span class="text-sm">Yes</span></label>
                                             <label class="flex items-center gap-2">
-                                                <x-filament::input.radio value="no"
+                                                <x-filament::input.radio class="shrink-0" value="no"
                                                                          x-model="responses.Question18_LunchHugreyYesNo"/>
                                                 <span class="text-sm">No</span></label>
                                         </div>
@@ -452,11 +452,11 @@
                                         <span class="text-sm font-medium">કે સમય થયો એટલે જમો છો ? (Eating because of routine?)</span>
                                         <div class="flex gap-4">
                                             <label class="flex items-center gap-2">
-                                                <x-filament::input.radio value="yes"
+                                                <x-filament::input.radio class="shrink-0" value="yes"
                                                                          x-model="responses.Question18_TimeLunchYesNo"/>
                                                 <span class="text-sm">Yes</span></label>
                                             <label class="flex items-center gap-2">
-                                                <x-filament::input.radio value="no"
+                                                <x-filament::input.radio class="shrink-0" value="no"
                                                                          x-model="responses.Question18_TimeLunchYesNo"/>
                                                 <span class="text-sm">No</span></label>
                                         </div>
@@ -477,7 +477,7 @@
                                     @foreach($q19 as $key => $lbl)
                                         <label
                                             class="flex items-center gap-2 p-1.5 rounded hover:bg-gray-50 dark:hover:bg-white/5 transition-colors cursor-pointer">
-                                            <x-filament::input.checkbox x-model="responses.Question19_{{ $key }}"/>
+                                            <x-filament::input.checkbox class="shrink-0" x-model="responses.Question19_{{ $key }}"/>
                                             <span class="text-sm">{{ $lbl }}</span>
                                         </label>
                                     @endforeach
@@ -497,7 +497,7 @@
                                     @foreach($q20 as $key => $lbl)
                                         <label
                                             class="flex items-center gap-2 p-1.5 rounded hover:bg-gray-50 dark:hover:bg-white/5 transition-colors cursor-pointer">
-                                            <x-filament::input.checkbox x-model="responses.Question20_{{ $key }}"/>
+                                            <x-filament::input.checkbox class="shrink-0" x-model="responses.Question20_{{ $key }}"/>
                                             <span class="text-sm">{{ $lbl }}</span>
                                         </label>
                                     @endforeach
@@ -530,7 +530,7 @@
                                     @foreach($q22 as $key => $lbl)
                                         <label
                                             class="flex items-center gap-2 p-1.5 rounded hover:bg-gray-50 dark:hover:bg-white/5 transition-colors cursor-pointer">
-                                            <x-filament::input.checkbox x-model="responses.Question22_{{ $key }}"/>
+                                            <x-filament::input.checkbox class="shrink-0" x-model="responses.Question22_{{ $key }}"/>
                                             <span class="text-sm">{{ $lbl }}</span>
                                         </label>
                                     @endforeach
@@ -546,7 +546,7 @@
                                 <div class="flex gap-8">
                                     @foreach(['yes', 'no'] as $opt)
                                         <label class="flex items-center gap-3 cursor-pointer">
-                                            <x-filament::input.radio value="{{ $opt }}"
+                                            <x-filament::input.radio class="shrink-0" value="{{ $opt }}"
                                                                      x-model="responses.Question23_VegitableInvalidYesNo"/>
                                             <span class="text-sm">{{ ucfirst($opt) }}</span>
                                         </label>
@@ -563,7 +563,7 @@
                                 <div class="flex gap-8 mb-3">
                                     @foreach(['yes', 'no'] as $opt)
                                         <label class="flex items-center gap-2 cursor-pointer">
-                                            <x-filament::input.radio value="{{ $opt }}"
+                                            <x-filament::input.radio class="shrink-0" value="{{ $opt }}"
                                                                      x-model="responses.Question24_AfterEatingYesNo"/>
                                             <span class="text-sm">{{ ucfirst($opt) }}</span>
                                         </label>
@@ -577,7 +577,7 @@
                                     @foreach($q24 as $key => $lbl)
                                         <label
                                             class="flex items-center gap-2 p-1.5 rounded hover:bg-gray-50 dark:hover:bg-white/5 cursor-pointer">
-                                            <x-filament::input.checkbox x-model="responses.Question24_{{ $key }}"/>
+                                            <x-filament::input.checkbox class="shrink-0" x-model="responses.Question24_{{ $key }}"/>
                                             <span class="text-sm">{{ $lbl }}</span>
                                         </label>
                                     @endforeach
@@ -593,7 +593,7 @@
                                 <div class="flex gap-8">
                                     @foreach(['yes', 'no'] as $opt)
                                         <label class="flex items-center gap-3 cursor-pointer">
-                                            <x-filament::input.radio value="{{ $opt }}"
+                                            <x-filament::input.radio class="shrink-0" value="{{ $opt }}"
                                                                      x-model="responses.Question25_JunkFoodYesNo"/>
                                             <span class="text-sm">{{ ucfirst($opt) }}</span>
                                         </label>
@@ -610,7 +610,7 @@
                                 <div class="flex gap-8 mb-2">
                                     @foreach(['yes', 'no'] as $opt)
                                         <label class="flex items-center gap-2 cursor-pointer">
-                                            <x-filament::input.radio value="{{ $opt }}"
+                                            <x-filament::input.radio class="shrink-0" value="{{ $opt }}"
                                                                      x-model="responses.Question26_SleepAtNoon"/>
                                             <span class="text-sm">{{ ucfirst($opt) }}</span>
                                         </label>
@@ -631,7 +631,7 @@
                                 <div class="flex gap-8 mb-2">
                                     @foreach(['yes', 'no'] as $opt)
                                         <label class="flex items-center gap-2 cursor-pointer">
-                                            <x-filament::input.radio value="{{ $opt }}"
+                                            <x-filament::input.radio class="shrink-0" value="{{ $opt }}"
                                                                      x-model="responses.Question27_LunchAfterTea"/>
                                             <span class="text-sm">{{ ucfirst($opt) }}</span>
                                         </label>
@@ -678,11 +678,11 @@
                                         <span class="text-sm font-medium">ખીચડી અને દૂધ ભેગું કરીને ખાવ છો ?</span>
                                         <div class="flex gap-4">
                                             <label class="flex items-center gap-2">
-                                                <x-filament::input.radio value="yes"
+                                                <x-filament::input.radio class="shrink-0" value="yes"
                                                                          x-model="responses.Question29_KhichadiYesNo"/>
                                                 <span class="text-sm">Yes</span></label>
                                             <label class="flex items-center gap-2">
-                                                <x-filament::input.radio value="no"
+                                                <x-filament::input.radio class="shrink-0" value="no"
                                                                          x-model="responses.Question29_KhichadiYesNo"/>
                                                 <span class="text-sm">No</span></label>
                                         </div>
@@ -699,7 +699,7 @@
                                 <div class="flex gap-8">
                                     @foreach(['yes', 'no'] as $opt)
                                         <label class="flex items-center gap-3 cursor-pointer">
-                                            <x-filament::input.radio value="{{ $opt }}"
+                                            <x-filament::input.radio class="shrink-0" value="{{ $opt }}"
                                                                      x-model="responses.Question30_AfterDinnerSnackYesNo"/>
                                             <span class="text-sm">{{ ucfirst($opt) }}</span>
                                         </label>
@@ -732,7 +732,7 @@
                                     @foreach($q32 as $key => $lbl)
                                         <label
                                             class="flex items-center gap-3 p-2 rounded hover:bg-gray-50 dark:hover:bg-white/5 cursor-pointer">
-                                            <x-filament::input.checkbox x-model="responses.Question32_{{ $key }}"/>
+                                            <x-filament::input.checkbox class="shrink-0" x-model="responses.Question32_{{ $key }}"/>
                                             <span class="text-sm leading-snug">{{ $lbl }}</span>
                                         </label>
                                     @endforeach
@@ -752,7 +752,7 @@
                                     @foreach($q33 as $key => $lbl)
                                         <label
                                             class="flex items-center gap-2 p-1.5 rounded hover:bg-gray-50 dark:hover:bg-white/5 cursor-pointer">
-                                            <x-filament::input.checkbox x-model="responses.Question33_{{ $key }}"/>
+                                            <x-filament::input.checkbox class="shrink-0" x-model="responses.Question33_{{ $key }}"/>
                                             <span class="text-sm">{{ $lbl }}</span>
                                         </label>
                                     @endforeach
@@ -815,7 +815,7 @@
                                 @foreach(['vat' => 'VAT', 'pit' => 'PIT', 'kuf' => 'KUF'] as $key => $lbl)
                                     <label
                                         class="flex items-center gap-3 p-3 rounded-xl border border-gray-100 dark:border-white/10 bg-white dark:bg-gray-900 shadow-sm cursor-pointer group hover:border-primary-500 transition-all">
-                                        <x-filament::input.checkbox x-model="responses.q{{$i}}_{{ $key }}"/>
+                                        <x-filament::input.checkbox class="shrink-0" x-model="responses.q{{$i}}_{{ $key }}"/>
                                         <span
                                             class="text-sm font-bold text-gray-600 dark:text-gray-400 group-hover:text-primary-600">{{ $lbl }}</span>
                                     </label>
@@ -830,13 +830,13 @@
                                 Classification</h4>
                             <div class="flex flex-wrap gap-6">
                                 <label class="flex items-center gap-3 cursor-pointer">
-                                    <x-filament::input.radio value="HitKar" name="q{{$i}}_st"
+                                    <x-filament::input.radio class="shrink-0" value="HitKar" name="q{{$i}}_st"
                                                              x-model="responses.q{{$i}}_status"/>
                                     <span class="text-sm font-bold text-green-600 dark:text-green-500">હિતકર (Beneficial)</span>
                                 </label>
 
                                 <label class="flex items-center gap-3 cursor-pointer">
-                                    <x-filament::input.radio value="AhitKar" name="q{{$i}}_st"
+                                    <x-filament::input.radio class="shrink-0" value="AhitKar" name="q{{$i}}_st"
                                                              x-model="responses.q{{$i}}_status"/>
                                     <span
                                         class="text-sm font-bold text-red-600 dark:text-red-500">અહિતકર (Harmful)</span>
