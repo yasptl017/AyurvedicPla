@@ -945,7 +945,9 @@ class PatientHistoryForm
                                         ->showCameraSelector()
                                         ->aspect('16:9')
                                         ->imageQuality(80)
-                                        ->shouldDeleteOnEdit(false),
+                                        ->shouldDeleteOnEdit(false)
+                                        ->formatStateUsing(fn (?string $state, ?Model $record): ?string => static::getCapturePreviewState($state, $record, 'patient.records.view'))
+                                        ->mutateDehydratedStateUsing(fn (?string $state, ?Model $record): ?string => static::restoreCaptureState($state, $record, 'patient.records.view')),
                                 ])
                                 ->columns(1)
                                 ->columnSpanFull()
@@ -989,7 +991,9 @@ class PatientHistoryForm
                                         ->showCameraSelector()
                                         ->aspect('16:9')
                                         ->imageQuality(80)
-                                        ->shouldDeleteOnEdit(false),
+                                        ->shouldDeleteOnEdit(false)
+                                        ->formatStateUsing(fn (?string $state, ?Model $record): ?string => static::getCapturePreviewState($state, $record, 'patient.captures.view'))
+                                        ->mutateDehydratedStateUsing(fn (?string $state, ?Model $record): ?string => static::restoreCaptureState($state, $record, 'patient.captures.view')),
                                 ])
                                 ->columns(1)
                                 ->columnSpanFull()
@@ -1259,6 +1263,43 @@ class PatientHistoryForm
                 ])->columns(),
             ]);
 
+    }
+
+    /**
+     * Swap a stored capture path for its authenticated streaming URL so the
+     * TakePicture preview works regardless of the app's base path or storage symlink.
+     */
+    protected static function getCapturePreviewState(?string $state, ?Model $record, string $routeName): ?string
+    {
+        if (blank($state) || Str::startsWith($state, 'data:image/')) {
+            return $state;
+        }
+
+        return static::getCapturePreviewUrl($record, $routeName) ?? $state;
+    }
+
+    protected static function restoreCaptureState(?string $state, ?Model $record, string $routeName): ?string
+    {
+        if (blank($state)) {
+            return $state;
+        }
+
+        $previewUrl = static::getCapturePreviewUrl($record, $routeName);
+
+        if ($previewUrl && $state === $previewUrl) {
+            return $record->getRawOriginal('capture') ?: $record->capture;
+        }
+
+        return $state;
+    }
+
+    protected static function getCapturePreviewUrl(?Model $record, string $routeName): ?string
+    {
+        if (! $record?->exists || blank($record->getRawOriginal('capture'))) {
+            return null;
+        }
+
+        return route($routeName, ['record' => $record]);
     }
 
     /**

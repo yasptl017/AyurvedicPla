@@ -3,12 +3,15 @@
 namespace App\Filament\App\Resources\Patients\Resources\PatientHistories\Pages;
 
 use App\Filament\App\Resources\Patients\Resources\PatientHistories\PatientHistoryResource;
+use App\Models\AwaitingPatientEntry;
 use App\Models\Patient;
 use App\Models\PatientHistory;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\ForceDeleteAction;
 use Filament\Actions\RestoreAction;
+use Filament\Facades\Filament;
+use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
 use Filament\Support\Icons\Heroicon;
 
@@ -26,6 +29,7 @@ class EditPatientHistory extends EditRecord
     {
         return [
             $this->getHeaderSaveAction(),
+            $this->getAddToWaitingListAction(),
             $this->getPrintExaminationsAction('printExaminationsHeader'),
             $this->getPrintAction('printHeader'),
             $this->getPrintMedsAction('printMedsHeader'),
@@ -52,6 +56,49 @@ class EditPatientHistory extends EditRecord
             ->label('Save')
             ->color('primary')
             ->action('save');
+    }
+
+    protected function getAddToWaitingListAction(): Action
+    {
+        return Action::make('addToWaitingList')
+            ->label(fn (): string => $this->isPatientInTodaysWaitingList() ? 'In Waiting' : 'Add to Waiting')
+            ->icon(Heroicon::OutlinedClock)
+            ->color('warning')
+            ->disabled(fn (): bool => $this->isPatientInTodaysWaitingList())
+            ->requiresConfirmation()
+            ->modalHeading('Add patient to waiting list')
+            ->modalDescription('This sends the patient back to today\'s waiting list.')
+            ->action(function (PatientHistory $record): void {
+                AwaitingPatientEntry::addForClinicAndPatient(
+                    clinicId: $this->getWaitingListClinicId(),
+                    patientId: $record->PatientId,
+                );
+
+                Notification::make()
+                    ->success()
+                    ->title('Patient added to today\'s waiting list')
+                    ->send();
+            });
+    }
+
+    protected function isPatientInTodaysWaitingList(): bool
+    {
+        $clinicId = $this->getWaitingListClinicId();
+
+        if (! $clinicId) {
+            return false;
+        }
+
+        return AwaitingPatientEntry::query()
+            ->where('ClinicId', $clinicId)
+            ->where('PatientId', $this->getRecord()->PatientId)
+            ->whereDate('QueueDate', now()->timezone(config('app.timezone'))->toDateString())
+            ->exists();
+    }
+
+    protected function getWaitingListClinicId(): int|string|null
+    {
+        return Filament::getTenant()?->Id ?? $this->getRecord()->patient?->ClinicId;
     }
 
     protected function getPrintAction(string $name): Action
