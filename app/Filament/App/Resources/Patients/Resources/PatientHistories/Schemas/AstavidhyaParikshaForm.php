@@ -2,7 +2,8 @@
 
 namespace App\Filament\App\Resources\Patients\Resources\PatientHistories\Schemas;
 
-use Filament\Forms\Components\Radio;
+use App\Models\AstavidhyaPariksha;
+use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\Textarea;
 use Filament\Schemas\Components\Fieldset;
 use Filament\Schemas\Components\Grid;
@@ -12,34 +13,9 @@ use Illuminate\Support\HtmlString;
 
 class AstavidhyaParikshaForm
 {
-    /**
-     * Render a bold label with an inline reset button.
-     * The reset button finds all radio inputs inside the nearest fi-fo-radio
-     * wrapper that shares the given field key, unchecks them, and fires a
-     * change event so Livewire picks up the null value.
-     */
-    private static function labelWithReset(string $text, string $fieldKey): HtmlString
+    private static function boldLabel(string $text): HtmlString
     {
-        $label = e($text);
-        $key = e($fieldKey);
-
-        return new HtmlString(
-            '<span style="display:flex;align-items:center;gap:8px;">'
-            .'<strong>'.$label.'</strong>'
-            .'<button type="button"'
-            .' x-on:click="'
-            ."let wrap = \$el.closest('[wire\\\\:id]');"
-            .'if (!wrap) return;'
-            ."wrap.querySelectorAll('input[type=radio][name*={$key}]').forEach(function(r){"
-            .'  r.checked = false;'
-            ."  r.dispatchEvent(new Event('change',{bubbles:true}));"
-            .'});'
-            .'"'
-            .' style="font-size:10px;padding:1px 7px;border:1px solid #d1d5db;border-radius:999px;'
-            .'background:#f9fafb;color:#6b7280;cursor:pointer;line-height:1.6;white-space:nowrap;"'
-            .'>reset</button>'
-            .'</span>'
-        );
+        return new HtmlString('<strong>'.e($text).'</strong>');
     }
 
     public static function configure(): Group
@@ -51,84 +27,47 @@ class AstavidhyaParikshaForm
                     ->schema([
                         Grid::make(2)
                             ->schema([
-                                Radio::make('Nadi')
-                                    ->label(self::labelWithReset('નાડી', 'Nadi'))
-                                    ->options([
-                                        'vat' => 'વાત – ↑ HR ↓ Volume',
-                                        'pit' => 'પિત – ↑ HR ↑ Volume',
-                                        'kaf' => 'કફ – ↓ HR ↑ Volume',
-                                        'kshina' => 'ક્ષીણ',
-                                        'aam' => 'આમ',
-                                    ])
+                                CheckboxList::make('Nadi')
+                                    ->label(self::boldLabel('નાડી'))
+                                    ->options(AstavidhyaPariksha::NADI)
                                     ->columnSpanFull(),
 
-                                Radio::make('Mal')
-                                    ->label(self::labelWithReset('મલ', 'Mal'))
-                                    ->options([
-                                        'soft' => 'Soft',
-                                        'hard' => 'Hard',
-                                        'ibs' => 'IBS',
-                                    ]),
+                                CheckboxList::make('Mal')
+                                    ->label(self::boldLabel('મલ'))
+                                    ->options(AstavidhyaPariksha::MAL),
 
-                                Radio::make('Mutra')
-                                    ->label(self::labelWithReset('મુત્ર', 'Mutra'))
-                                    ->options([
-                                        'samyak' => 'સમ્યક',
-                                        'alpa' => 'અલ્પ',
-                                        'vadhare' => 'વધારે',
-                                    ]),
+                                CheckboxList::make('Mutra')
+                                    ->label(self::boldLabel('મુત્ર'))
+                                    ->options(AstavidhyaPariksha::MUTRA),
 
-                                Radio::make('Jihva')
-                                    ->label(self::labelWithReset('જીહવા', 'Jihva'))
-                                    ->options([
-                                        'saam' => 'સામ',
-                                        'niraam' => 'નિરામ',
-                                    ]),
+                                CheckboxList::make('Jihva')
+                                    ->label(self::boldLabel('જીહવા'))
+                                    ->options(AstavidhyaPariksha::JIHVA),
 
-                                Radio::make('Sparsha')
-                                    ->label(self::labelWithReset('સ્પર્શ', 'Sparsha'))
-                                    ->options([
-                                        'ushna' => 'ઉષ્ણ',
-                                        'sheet' => 'શીત',
-                                    ]),
+                                CheckboxList::make('Sparsha')
+                                    ->label(self::boldLabel('સ્પર્શ'))
+                                    ->options(AstavidhyaPariksha::SPARSHA),
 
-                                Radio::make('Kshudha')
-                                    ->label(self::labelWithReset('ક્ષુધા', 'Kshudha'))
-                                    ->options([
-                                        'sam' => 'શમ',
-                                        'visham' => 'વિષમ',
-                                        'tikshna' => 'તીક્ષ્ણ',
-                                        'mand' => 'મંદ',
-                                    ]),
+                                CheckboxList::make('Kshudha')
+                                    ->label(self::boldLabel('ક્ષુધા'))
+                                    ->options(AstavidhyaPariksha::KSHUDHA),
 
-                                Radio::make('Nindra')
-                                    ->label(self::labelWithReset('નિંદ્રા', 'Nindra'))
-                                    ->options([
-                                        'samyak' => 'સમ્યક',
-                                        'madhyam' => 'મધ્યમ',
-                                        'alpa' => 'અલ્પ',
-                                    ]),
+                                CheckboxList::make('Nindra')
+                                    ->label(self::boldLabel('નિંદ્રા'))
+                                    ->options(AstavidhyaPariksha::NINDRA),
                             ]),
 
                         Fieldset::make('આર્તવ')
                             ->schema([
                                 Grid::make(2)
                                     ->schema([
-                                        Radio::make('AartavRegular')
-                                            ->label(self::labelWithReset('Regular', 'AartavRegular'))
-                                            ->options([
-                                                'scanty' => 'Scanty',
-                                                'moderate' => 'Moderate',
-                                                'excessive' => 'Excessive',
-                                            ]),
+                                        CheckboxList::make('AartavRegular')
+                                            ->label(self::boldLabel('Regular'))
+                                            ->options(AstavidhyaPariksha::AARTAV),
 
-                                        Radio::make('AartavIrregular')
-                                            ->label(self::labelWithReset('Irregular', 'AartavIrregular'))
-                                            ->options([
-                                                'scanty' => 'Scanty',
-                                                'moderate' => 'Moderate',
-                                                'excessive' => 'Excessive',
-                                            ]),
+                                        CheckboxList::make('AartavIrregular')
+                                            ->label(self::boldLabel('Irregular'))
+                                            ->options(AstavidhyaPariksha::AARTAV),
                                     ]),
                             ]),
 

@@ -122,16 +122,18 @@
         ['label' => 'Nidana (Detailed Etiology)', 'value' => $textOrDash($roga?->Nidana)],
     ];
 
+    $ashtaLabels = fn (?array $values, array $options): string => \App\Models\AstavidhyaPariksha::labelsFor($values, $options) ?: '-';
+
     $ashtaRows = [
-        ['label' => 'નાડી (Nadi)', 'value' => $textOrDash($ashta?->Nadi)],
-        ['label' => 'મલ (Mal)', 'value' => $textOrDash($ashta?->Mal)],
-        ['label' => 'મુત્ર (Mutra)', 'value' => $textOrDash($ashta?->Mutra)],
-        ['label' => 'જીહવા (Jihva)', 'value' => $textOrDash($ashta?->Jihva)],
-        ['label' => 'સ્પર્શ (Sparsha)', 'value' => $textOrDash($ashta?->Sparsha)],
-        ['label' => 'ક્ષુધા (Kshudha)', 'value' => $textOrDash($ashta?->Kshudha)],
-        ['label' => 'નિંદ્રા (Nindra)', 'value' => $textOrDash($ashta?->Nindra)],
-        ['label' => 'આર્તવ - Regular', 'value' => $textOrDash($ashta?->AartavRegular)],
-        ['label' => 'આર્તવ - Irregular', 'value' => $textOrDash($ashta?->AartavIrregular)],
+        ['label' => 'નાડી (Nadi)', 'value' => $ashtaLabels($ashta?->Nadi, \App\Models\AstavidhyaPariksha::NADI)],
+        ['label' => 'મલ (Mal)', 'value' => $ashtaLabels($ashta?->Mal, \App\Models\AstavidhyaPariksha::MAL)],
+        ['label' => 'મુત્ર (Mutra)', 'value' => $ashtaLabels($ashta?->Mutra, \App\Models\AstavidhyaPariksha::MUTRA)],
+        ['label' => 'જીહવા (Jihva)', 'value' => $ashtaLabels($ashta?->Jihva, \App\Models\AstavidhyaPariksha::JIHVA)],
+        ['label' => 'સ્પર્શ (Sparsha)', 'value' => $ashtaLabels($ashta?->Sparsha, \App\Models\AstavidhyaPariksha::SPARSHA)],
+        ['label' => 'ક્ષુધા (Kshudha)', 'value' => $ashtaLabels($ashta?->Kshudha, \App\Models\AstavidhyaPariksha::KSHUDHA)],
+        ['label' => 'નિંદ્રા (Nindra)', 'value' => $ashtaLabels($ashta?->Nindra, \App\Models\AstavidhyaPariksha::NINDRA)],
+        ['label' => 'આર્તવ - Regular', 'value' => $ashtaLabels($ashta?->AartavRegular, \App\Models\AstavidhyaPariksha::AARTAV)],
+        ['label' => 'આર્તવ - Irregular', 'value' => $ashtaLabels($ashta?->AartavIrregular, \App\Models\AstavidhyaPariksha::AARTAV)],
         ['label' => 'Remark', 'value' => $textOrDash($ashta?->Remark)],
     ];
 
