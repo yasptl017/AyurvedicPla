@@ -88,6 +88,8 @@
     $yesNo = fn (?bool $value): string => $value ? 'Yes' : 'No';
     $textOrDash = fn (?string $value): string => filled($value) ? $value : '-';
 
+    $rogaLabels = fn (?array $values, array $options): string => \App\Models\RogaPariksa::labelsFor($values, $options) ?: '-';
+
     $rogaDhoshaRows = [
         ['label' => '1) Dhosha', 'value' => collect(['Vat' => $roga?->Vat, 'Pit' => $roga?->Pit, 'Kaf' => $roga?->Kaf])
             ->filter()->keys()->implode(', ') ?: '-'],
@@ -101,12 +103,12 @@
             ->filter()->keys()->implode(', ') ?: '-'],
         ['label' => '7) Rogamarga', 'value' => collect(['Koshtha' => $roga?->Koshtha, 'Shakha' => $roga?->Shakha, 'Marma' => $roga?->Marma])
             ->filter()->keys()->implode(', ') ?: '-'],
-        ['label' => '4) Agni', 'value' => $textOrDash($roga?->Agni)],
-        ['label' => '5) Udbhavasthana', 'value' => $textOrDash($roga?->Udbhavasthana)],
-        ['label' => '6) Adhishthana', 'value' => $textOrDash($roga?->Adhishthana)],
-        ['label' => '8) Vyadhi Swarupa - Onset', 'value' => $textOrDash($roga?->Vyadhi_swarupa1)],
-        ['label' => '8) Vyadhi Swarupa - Severity', 'value' => $textOrDash($roga?->Vyadhi_swarupa2)],
-        ['label' => '8) Vyadhi Swarupa - Chronicity', 'value' => $textOrDash($roga?->Vyadhi_swarupa3)],
+        ['label' => '4) Agni', 'value' => $rogaLabels($roga?->Agni, \App\Models\RogaPariksa::AGNI)],
+        ['label' => '5) Udbhavasthana', 'value' => $rogaLabels($roga?->Udbhavasthana, \App\Models\RogaPariksa::AMA_PAKWA)],
+        ['label' => '6) Adhishthana', 'value' => $rogaLabels($roga?->Adhishthana, \App\Models\RogaPariksa::AMA_PAKWA)],
+        ['label' => '8) Vyadhi Swarupa - Onset', 'value' => $rogaLabels($roga?->Vyadhi_swarupa1, \App\Models\RogaPariksa::VYADHI_ONSET)],
+        ['label' => '8) Vyadhi Swarupa - Severity', 'value' => $rogaLabels($roga?->Vyadhi_swarupa2, \App\Models\RogaPariksa::VYADHI_SEVERITY)],
+        ['label' => '8) Vyadhi Swarupa - Chronicity', 'value' => $rogaLabels($roga?->Vyadhi_swarupa3, \App\Models\RogaPariksa::VYADHI_CHRONICITY)],
         ['label' => 'Nidaana (Etiology)', 'value' => $textOrDash($roga?->Nidaana)],
         ['label' => 'Poorvarupa (Prodromal Symptoms)', 'value' => $textOrDash($roga?->Poorvarupa)],
         ['label' => 'Roopa (Signs & Symptoms)', 'value' => $textOrDash($roga?->Roopa)],
@@ -115,9 +117,9 @@
         ['label' => 'Anupashaya', 'value' => $textOrDash($roga?->Anupashaya)],
         ['label' => 'Sambhavitha Vyadhi', 'value' => $textOrDash($roga?->Sambhavitha_vyadhi)],
         ['label' => 'Rogavinischaya (Final Diagnosis)', 'value' => $textOrDash($roga?->Rogavinischaya)],
-        ['label' => 'Vyadhi Avastha (State)', 'value' => $textOrDash($roga?->Vyadhi_avastha1)],
-        ['label' => 'Vyadhi Avastha (Depth)', 'value' => $textOrDash($roga?->Vyadhi_avastha2)],
-        ['label' => 'Saadhyaasaadhyataa (Prognosis)', 'value' => $textOrDash($roga?->Prognosis)],
+        ['label' => 'Vyadhi Avastha (State)', 'value' => $rogaLabels($roga?->Vyadhi_avastha1, \App\Models\RogaPariksa::VYADHI_STATE)],
+        ['label' => 'Vyadhi Avastha (Depth)', 'value' => $rogaLabels($roga?->Vyadhi_avastha2, \App\Models\RogaPariksa::VYADHI_DEPTH)],
+        ['label' => 'Saadhyaasaadhyataa (Prognosis)', 'value' => $rogaLabels($roga?->Prognosis, \App\Models\RogaPariksa::PROGNOSIS)],
         ['label' => 'Upadrava (Complications)', 'value' => $textOrDash($roga?->Upadrava)],
         ['label' => 'Nidana (Detailed Etiology)', 'value' => $textOrDash($roga?->Nidana)],
     ];

@@ -12,6 +12,7 @@ use App\Models\ModernSymptom;
 use App\Models\Panchakarma;
 use App\Models\Patient;
 use App\Models\PatientHistory;
+use App\Models\RogaPariksa;
 use App\Models\TimeOfAdministration;
 use App\Support\AppointmentAvailability;
 use Closure;
@@ -19,6 +20,7 @@ use emmanpbarrameda\FilamentTakePictureField\Forms\Components\TakePicture;
 use Filament\Actions\Action;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\Checkbox;
+use Filament\Forms\Components\CheckboxList;
 use Filament\Forms\Components\DatePicker;
 use Filament\Forms\Components\DateTimePicker;
 use Filament\Forms\Components\FileUpload;
@@ -1057,6 +1059,32 @@ class PatientHistoryForm
         })->toArray();
     }
 
+    /**
+     * A Roga Pariksa checkbox list that tolerates legacy radio values: values are matched to option
+     * keys case-insensitively, and any value matching no option is kept as an extra ticked option
+     * so it is never dropped or rejected on save.
+     *
+     * @param  array<string, string>  $options
+     */
+    private static function rogaCheckboxList(string $name, string $label, array $options, int $columns = 1): CheckboxList
+    {
+        $keysByLowercase = collect(array_keys($options))
+            ->mapWithKeys(fn (string $key): array => [strtolower($key) => $key]);
+
+        return CheckboxList::make($name)
+            ->label($label)
+            ->options(fn (?array $state): array => $options + collect($state ?? [])
+                ->reject(fn (mixed $value): bool => array_key_exists((string) $value, $options))
+                ->mapWithKeys(fn (mixed $value): array => [(string) $value => (string) $value])
+                ->all())
+            ->formatStateUsing(fn (?array $state): array => collect($state ?? [])
+                ->map(fn (mixed $value): string => $keysByLowercase[strtolower((string) $value)] ?? (string) $value)
+                ->unique()
+                ->values()
+                ->all())
+            ->columns(['default' => min($columns, 2), 'md' => $columns]);
+    }
+
     public static function rogaPariska()
     {
 
@@ -1141,52 +1169,18 @@ class PatientHistoryForm
                     Section::make('Examination Factors')
                         ->columns(2)
                         ->schema([
-                            Radio::make('Agni')
-                                ->label('4) Agni')
-                                ->options([
-                                    'Sama' => 'Sama',
-                                    'Vishama' => 'Vishama',
-                                    'Tikshna' => 'Tikshna',
-                                    'Manda' => 'Manda',
-                                ])->inline(),
-
-                            Radio::make('Udbhavasthana')
-                                ->label('5) Udbhavasthana')
-                                ->options([
-                                    'Ama' => 'Ama',
-                                    'Pakwa' => 'Pakwa',
-                                ])->inline(),
-
-                            Radio::make('Adhishthana')
-                                ->label('6) Adhishthana')
-                                ->options([
-                                    'Ama' => 'Ama',
-                                    'Pakwa' => 'Pakwa',
-                                ])->inline(),
+                            self::rogaCheckboxList('Agni', '4) Agni', RogaPariksa::AGNI, columns: 4),
+                            self::rogaCheckboxList('Udbhavasthana', '5) Udbhavasthana', RogaPariksa::AMA_PAKWA, columns: 2),
+                            self::rogaCheckboxList('Adhishthana', '6) Adhishthana', RogaPariksa::AMA_PAKWA, columns: 2),
                         ]),
 
                     // 8. Vyadhi Swarupa (Nature of Disease)
                     Section::make('8) Vyadhi Swarupa')
                         ->columns(3)
                         ->schema([
-                            Radio::make('Vyadhi_swarupa1')
-                                ->label('Onset')
-                                ->options([
-                                    'chirakaari' => 'Chirakaari',
-                                    'aasukaari' => 'Aasukaari',
-                                ]),
-                            Radio::make('Vyadhi_swarupa2')
-                                ->label('Severity')
-                                ->options([
-                                    'mrudu' => 'Mrudu',
-                                    'daaruna' => 'Daaruna',
-                                ]),
-                            Radio::make('Vyadhi_swarupa3')
-                                ->label('Chronicity')
-                                ->options([
-                                    'naveena' => 'Naveena',
-                                    'jeerna' => 'Jeerna',
-                                ]),
+                            self::rogaCheckboxList('Vyadhi_swarupa1', 'Onset', RogaPariksa::VYADHI_ONSET),
+                            self::rogaCheckboxList('Vyadhi_swarupa2', 'Severity', RogaPariksa::VYADHI_SEVERITY),
+                            self::rogaCheckboxList('Vyadhi_swarupa3', 'Chronicity', RogaPariksa::VYADHI_CHRONICITY),
                         ]),
 
                     // Detailed Clinical Notes
@@ -1230,31 +1224,11 @@ class PatientHistoryForm
 
                             Grid::make(2)
                                 ->schema([
-                                    Radio::make('Vyadhi_avastha1')
-                                        ->label('Vyadhi Avastha (State)')
-                                        ->options([
-                                            'saama' => 'SAAMA',
-                                            'niraama' => 'NIRAAMA',
-                                        ])->inline(),
-
-                                    Radio::make('Vyadhi_avastha2')
-                                        ->label('Vyadhi Avastha (Depth)')
-                                        ->options([
-                                            'Utthana' => 'UTTHANA',
-                                            'Gambhira' => 'GAMBHIRA',
-                                        ])->inline(),
+                                    self::rogaCheckboxList('Vyadhi_avastha1', 'Vyadhi Avastha (State)', RogaPariksa::VYADHI_STATE, columns: 2),
+                                    self::rogaCheckboxList('Vyadhi_avastha2', 'Vyadhi Avastha (Depth)', RogaPariksa::VYADHI_DEPTH, columns: 2),
                                 ]),
 
-                            Radio::make('Prognosis')
-                                ->label('Saadhyaasaadhyataa (Prognosis)')
-                                ->options([
-                                    'saadhya' => 'Saadhya',
-                                    'krichchhrasaadhya' => 'Krichchhrasaadhya',
-                                    'yaapya' => 'Yaapya',
-                                    'pratyaakheya' => 'Pratyaakheya',
-                                    'asadhya' => 'Asadhya',
-                                ])
-                                ->inline()
+                            self::rogaCheckboxList('Prognosis', 'Saadhyaasaadhyataa (Prognosis)', RogaPariksa::PROGNOSIS, columns: 5)
                                 ->columnSpanFull(),
                         ]),
 
