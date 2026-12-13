@@ -189,11 +189,11 @@
                                         ];
                                     @endphp
                                     @foreach($q6Opts as $val => $lbl)
-                                        <label
-                                            class="flex items-center gap-3 p-3 rounded-lg bg-gray-50/50 dark:bg-white/5 border border-transparent hover:border-primary-500 transition-all cursor-pointer">
-                                            <x-filament::input.radio value="{{ $val }}"
+                                        <label class="flex items-center gap-3 cursor-pointer group">
+                                            <x-filament::input.radio value="{{ $val }}" name="Question6_LatrineTime"
                                                                      x-model="responses.Question6_LatrineTime"/>
-                                            <span class="text-sm leading-tight">{{ $lbl }}</span>
+                                            <span
+                                                class="text-sm font-medium text-gray-700 dark:text-gray-300 group-hover:text-primary-600 transition-colors">{{ $lbl }}</span>
                                         </label>
                                     @endforeach
                                 </div>
@@ -205,18 +205,18 @@
                                 <label class="text-base font-semibold leading-6 text-gray-950 dark:text-white">
                                     7. ન્હવા ક્યારે જાવ છો ?
                                 </label>
-                                <div class="flex flex-col sm:flex-row gap-4">
-                                    <label
-                                        class="flex items-center gap-3 p-3 rounded-lg border dark:border-white/5 flex-1 cursor-pointer">
-                                        <x-filament::input.radio value="BeforeBreakFast"
+                                <div class="flex flex-wrap gap-6">
+                                    <label class="flex items-center gap-3 cursor-pointer group">
+                                        <x-filament::input.radio value="BeforeBreakFast" name="Question7_BathBeforeOrAfterBreakFast"
                                                                  x-model="responses.Question7_BathBeforeOrAfterBreakFast"/>
-                                        <span class="text-sm">નાસ્તા પહેલા (Before Breakfast)</span>
+                                        <span
+                                            class="text-sm font-medium text-gray-700 dark:text-gray-300 group-hover:text-primary-600 transition-colors">નાસ્તા પહેલા (Before Breakfast)</span>
                                     </label>
-                                    <label
-                                        class="flex items-center gap-3 p-3 rounded-lg border dark:border-white/5 flex-1 cursor-pointer">
-                                        <x-filament::input.radio value="AfterBreakFast"
+                                    <label class="flex items-center gap-3 cursor-pointer group">
+                                        <x-filament::input.radio value="AfterBreakFast" name="Question7_BathBeforeOrAfterBreakFast"
                                                                  x-model="responses.Question7_BathBeforeOrAfterBreakFast"/>
-                                        <span class="text-sm">નાસ્તા પછી (After Breakfast)</span>
+                                        <span
+                                            class="text-sm font-medium text-gray-700 dark:text-gray-300 group-hover:text-primary-600 transition-colors">નાસ્તા પછી (After Breakfast)</span>
                                     </label>
                                 </div>
                             </div>
@@ -828,18 +828,14 @@
                         <section>
                             <h4 class="text-[10px] font-black text-gray-400 uppercase tracking-[0.2em] mb-4">
                                 Classification</h4>
-                            <div class="flex gap-3">
-                                <label
-                                    class="flex items-center gap-3 p-3 rounded-xl border border-transparent cursor-pointer transition-all hover:ring-2 hover:ring-green-500/20"
-                                    :class="responses.q{{$i}}_status === 'HitKar' ? 'bg-green-50 dark:bg-green-500/10 border-green-200 dark:border-green-500/30' : 'bg-white dark:bg-gray-900 border-gray-100 dark:border-white/10'">
+                            <div class="flex flex-wrap gap-6">
+                                <label class="flex items-center gap-3 cursor-pointer">
                                     <x-filament::input.radio value="HitKar" name="q{{$i}}_st"
                                                              x-model="responses.q{{$i}}_status"/>
                                     <span class="text-sm font-bold text-green-600 dark:text-green-500">હિતકર (Beneficial)</span>
                                 </label>
 
-                                <label
-                                    class="flex items-center gap-3 p-3 rounded-xl border border-transparent cursor-pointer transition-all hover:ring-2 hover:ring-red-500/20"
-                                    :class="responses.q{{$i}}_status === 'AhitKar' ? 'bg-red-50 dark:bg-red-500/10 border-red-200 dark:border-red-500/30' : 'bg-white dark:bg-gray-900 border-gray-100 dark:border-white/10'">
+                                <label class="flex items-center gap-3 cursor-pointer">
                                     <x-filament::input.radio value="AhitKar" name="q{{$i}}_st"
                                                              x-model="responses.q{{$i}}_status"/>
                                     <span
