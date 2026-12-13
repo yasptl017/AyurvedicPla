@@ -2,6 +2,7 @@
 
 namespace App\Filament\App\Widgets;
 
+use App\Models\Patient;
 use App\Models\PatientHistory;
 use App\Support\ExcelExport;
 use Filament\Actions\Action;
@@ -36,13 +37,26 @@ class Pharmarcy extends TableWidget
             ->columns([
                 TextColumn::make('patient')
                     ->label('Name')
-                    ->searchable()
+                    ->searchable(query: fn (Builder $query, string $search): Builder => $query->whereHas(
+                        'patient',
+                        fn (Builder $patientQuery) => $patientQuery->where(fn (Builder $nameQuery) => $nameQuery
+                            ->where('FirstName', 'like', "%{$search}%")
+                            ->orWhere('MiddleName', 'like', "%{$search}%")
+                            ->orWhere('LastName', 'like', "%{$search}%")
+                            ->orWhere('MobileNo', 'like', "%{$search}%"))
+                    ))
                     ->formatStateUsing(fn ($state): string => trim(implode(' ', array_filter([
                         $state->FirstName,
                         $state->MiddleName,
                         $state->LastName,
                     ]))))
-                    ->sortable(),
+                    ->sortable(query: fn (Builder $query, string $direction): Builder => $query->orderBy(
+                        Patient::query()
+                            ->select('FirstName')
+                            ->whereColumn('patients.Id', 'patienthistories.PatientId')
+                            ->limit(1),
+                        $direction,
+                    )),
                 TextColumn::make('diseases.Name')
                     ->label('Clinical Details')
                     ->badge()

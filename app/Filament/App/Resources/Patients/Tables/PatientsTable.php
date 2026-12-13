@@ -92,17 +92,17 @@ class PatientsTable
 
                 TextColumn::make('first_visit_date')
                     ->label('First Visit')
-                    ->date('d/m/Y')
+                    ->dateTime('d/m/Y h:i A', config('app.timezone'))
                     ->sortable(),
 
                 TextColumn::make('last_visit_date')
                     ->label('Last Visit')
-                    ->date('d/m/Y')
+                    ->dateTime('d/m/Y h:i A', config('app.timezone'))
                     ->sortable(),
 
                 TextColumn::make('next_appointment_date')
                     ->label('Next Appointment')
-                    ->date('d/m/Y')
+                    ->dateTime('d/m/Y h:i A', config('app.timezone'))
                     ->sortable(),
             ])
             ->headerActions([

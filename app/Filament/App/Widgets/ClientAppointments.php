@@ -3,6 +3,7 @@
 namespace App\Filament\App\Widgets;
 
 use App\Filament\App\Resources\Patients\PatientResource;
+use App\Models\Patient;
 use App\Models\PatientHistory;
 use Filament\Actions\Action;
 use Filament\Facades\Filament;
@@ -33,8 +34,21 @@ class ClientAppointments extends TableWidget
                         $record->patient->MiddleName,
                         $record->patient->LastName,
                     ]))))
-                    ->searchable(['patient.FirstName', 'patient.LastName', 'patient.MiddleName', 'patient.Email'])
-                    ->sortable()
+                    ->searchable(query: fn (Builder $query, string $search): Builder => $query->whereHas(
+                        'patient',
+                        fn (Builder $patientQuery) => $patientQuery->where(fn (Builder $nameQuery) => $nameQuery
+                            ->where('FirstName', 'like', "%{$search}%")
+                            ->orWhere('MiddleName', 'like', "%{$search}%")
+                            ->orWhere('LastName', 'like', "%{$search}%")
+                            ->orWhere('Email', 'like', "%{$search}%"))
+                    ))
+                    ->sortable(query: fn (Builder $query, string $direction): Builder => $query->orderBy(
+                        Patient::query()
+                            ->select('FirstName')
+                            ->whereColumn('patients.Id', 'patienthistories.PatientId')
+                            ->limit(1),
+                        $direction,
+                    ))
                     ->weight('bold'),
 
                 TextColumn::make('patient.MobileNo')
