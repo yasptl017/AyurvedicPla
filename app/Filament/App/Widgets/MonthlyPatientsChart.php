@@ -3,54 +3,40 @@
 namespace App\Filament\App\Widgets;
 
 use App\Models\PatientHistory;
+use App\Support\DashboardPeriod;
 use Filament\Facades\Filament;
 use Filament\Widgets\ChartWidget;
-use Illuminate\Support\Carbon;
+use Filament\Widgets\Concerns\InteractsWithPageFilters;
 
 class MonthlyPatientsChart extends ChartWidget
 {
-    protected ?string $heading = 'Monthly Patients';
+    use InteractsWithPageFilters;
 
     protected int|string|array $columnSpan = 'full';
 
-    public ?string $filter = null;
-
-    protected function getFilters(): ?array
+    public function getHeading(): string
     {
-        $months = [];
-
-        for ($i = 0; $i < 12; $i++) {
-            $month = now()->subMonths($i);
-            $months[$month->format('Y-m')] = $month->format('F Y');
-        }
-
-        return $months;
+        return 'Patients - '.DashboardPeriod::fromFilters($this->pageFilters)->label();
     }
 
     protected function getData(): array
     {
         $clinicId = Filament::getTenant()?->Id;
+        $period = DashboardPeriod::fromFilters($this->pageFilters);
+        $timezone = config('app.timezone');
 
-        $selectedMonth = $this->filter
-            ? Carbon::createFromFormat('Y-m', $this->filter)
-            : now();
-
-        $daysInMonth = $selectedMonth->daysInMonth;
-
-        $patientsPerDay = PatientHistory::query()
-            ->whereHas('patient', fn ($query) => $query->where('ClinicId', $clinicId))
-            ->whereYear('CreatedDate', $selectedMonth->year)
-            ->whereMonth('CreatedDate', $selectedMonth->month)
-            ->get()
-            ->groupBy(fn ($history) => $history->CreatedDate->format('j'))
-            ->map(fn ($histories) => $histories->pluck('PatientId')->unique()->count());
+        $patientsPerDay = $period->apply(PatientHistory::query()
+            ->whereHas('patient', fn ($query) => $query->where('ClinicId', $clinicId)))
+            ->get(['PatientId', 'CreatedDate'])
+            ->groupBy(fn (PatientHistory $history): string => $history->CreatedDate->timezone($timezone)->toDateString())
+            ->map(fn ($histories): int => $histories->pluck('PatientId')->unique()->count());
 
         $labels = [];
         $data = [];
 
-        for ($day = 1; $day <= $daysInMonth; $day++) {
-            $labels[] = $day;
-            $data[] = $patientsPerDay->get((string) $day, 0);
+        for ($day = $period->start; $day->lessThanOrEqualTo($period->end); $day = $day->addDay()) {
+            $labels[] = $day->format('d/m');
+            $data[] = $patientsPerDay->get($day->toDateString(), 0);
         }
 
         return [

@@ -2,6 +2,7 @@
 
 namespace App\Filament\App\Widgets;
 
+use App\Enums\PaymentMode;
 use App\Models\Patient;
 use App\Models\PatientHistory;
 use App\Support\ExcelExport;
@@ -9,6 +10,7 @@ use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Facades\Filament;
 use Filament\Forms\Components\TextInput;
+use Filament\Forms\Components\ToggleButtons;
 use Filament\Notifications\Notification;
 use Filament\Support\Enums\FontWeight;
 use Filament\Tables\Columns\TextColumn;
@@ -77,7 +79,9 @@ class Pharmarcy extends TableWidget
                     ->numeric()
                     ->weight(FontWeight::Bold)
                     ->prefix('Consult: ')
-                    ->description(fn (PatientHistory $record) => 'Meds: '.number_format($record->MedicinesFee))
+                    ->suffix(fn (PatientHistory $record): string => $record->ConsultationFeePaymentMode ? ' ('.$record->ConsultationFeePaymentMode->getLabel().')' : '')
+                    ->description(fn (PatientHistory $record) => 'Meds: '.number_format($record->MedicinesFee)
+                        .($record->MedicinesFeePaymentMode ? ' ('.$record->MedicinesFeePaymentMode->getLabel().')' : ''))
                     ->sortable(),
                 // Stack 4: Timeline (Created + Next Date)
                 TextColumn::make('CreatedDate')
@@ -100,32 +104,45 @@ class Pharmarcy extends TableWidget
                     ->action(fn (): StreamedResponse => $this->exportToExcel()),
             ])
             ->recordActions([
-                Action::make('addFees')
-                    ->label('Add Fees')
+                Action::make('editFees')
+                    ->label(fn (PatientHistory $record): string => $this->hasFees($record) ? 'Edit Fees' : 'Add Fees')
                     ->button()
-                    ->color('success')
-                    ->icon('heroicon-o-currency-rupee')
-                    ->visible(fn (PatientHistory $record): bool => (float) $record->MedicinesFee <= 0)
-                    ->modalHeading('Add Fees')
+                    ->color(fn (PatientHistory $record): string => $this->hasFees($record) ? 'warning' : 'success')
+                    ->icon(fn (PatientHistory $record): string => $this->hasFees($record) ? 'heroicon-o-pencil-square' : 'heroicon-o-currency-rupee')
+                    ->modalHeading(fn (PatientHistory $record): string => $this->hasFees($record) ? 'Edit Fees' : 'Add Fees')
                     ->modalWidth('md')
                     ->fillForm(fn (PatientHistory $record): array => [
                         'ConsultationFee' => (float) $record->ConsultationFee ?: null,
+                        'ConsultationFeePaymentMode' => $record->ConsultationFeePaymentMode ?? PaymentMode::Cash,
                         'MedicinesFee' => (float) $record->MedicinesFee ?: null,
+                        'MedicinesFeePaymentMode' => $record->MedicinesFeePaymentMode ?? PaymentMode::Cash,
                     ])
                     ->schema([
                         TextInput::make('ConsultationFee')
                             ->label('Consultation Fee')
                             ->numeric()
                             ->minValue(0),
+                        ToggleButtons::make('ConsultationFeePaymentMode')
+                            ->label('Consultation Fee Paid By')
+                            ->options(PaymentMode::class)
+                            ->inline()
+                            ->required(),
                         TextInput::make('MedicinesFee')
                             ->label('Medicines Fee')
                             ->numeric()
                             ->minValue(0),
+                        ToggleButtons::make('MedicinesFeePaymentMode')
+                            ->label('Medicines Fee Paid By')
+                            ->options(PaymentMode::class)
+                            ->inline()
+                            ->required(),
                     ])
                     ->action(function (PatientHistory $record, array $data): void {
                         $record->update([
                             'ConsultationFee' => (float) ($data['ConsultationFee'] ?? 0),
+                            'ConsultationFeePaymentMode' => $data['ConsultationFeePaymentMode'] ?? null,
                             'MedicinesFee' => (float) ($data['MedicinesFee'] ?? 0),
+                            'MedicinesFeePaymentMode' => $data['MedicinesFeePaymentMode'] ?? null,
                         ]);
 
                         Notification::make()
@@ -170,6 +187,11 @@ class Pharmarcy extends TableWidget
             ]);
     }
 
+    protected function hasFees(PatientHistory $record): bool
+    {
+        return (float) $record->ConsultationFee > 0 || (float) $record->MedicinesFee > 0;
+    }
+
     protected function exportToExcel(): StreamedResponse
     {
         $timezone = config('app.timezone');
@@ -186,14 +208,16 @@ class Pharmarcy extends TableWidget
                 $record->prescriptions->map(fn ($prescription): ?string => $prescription->medicine?->Name)->filter()->implode(', '),
                 $record->prescriptions->count(),
                 (float) $record->ConsultationFee,
+                $record->ConsultationFeePaymentMode?->getLabel(),
                 (float) $record->MedicinesFee,
+                $record->MedicinesFeePaymentMode?->getLabel(),
                 (float) $record->ConsultationFee + (float) $record->MedicinesFee,
                 $record->NextAppointmentDate?->timezone($timezone)->format('d/m/Y'),
             ]);
 
         return ExcelExport::download('pharmacy', [
             'Visit Date', 'Patient Name', 'Mobile No', 'Diseases', 'Symptoms', 'Medicines',
-            'Medicines Count', 'Consultation Fee', 'Medicines Fee', 'Total', 'Next Appointment',
+            'Medicines Count', 'Consultation Fee', 'Consultation Paid By', 'Medicines Fee', 'Medicines Paid By', 'Total', 'Next Appointment',
         ], $rows);
     }
 }

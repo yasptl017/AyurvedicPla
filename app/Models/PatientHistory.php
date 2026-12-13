@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\PaymentMode;
 use App\Traits\AuditFields;
 use Guava\Calendar\Contracts\Eventable;
 use Guava\Calendar\ValueObjects\CalendarEvent;
@@ -152,6 +153,8 @@ class PatientHistory extends Model implements Eventable
             'IsImages' => 'boolean',
             'IsAstavidhyaPariksha' => 'boolean',
             'NextAppointmentDate' => 'datetime',
+            'ConsultationFeePaymentMode' => PaymentMode::class,
+            'MedicinesFeePaymentMode' => PaymentMode::class,
         ];
     }
 }
