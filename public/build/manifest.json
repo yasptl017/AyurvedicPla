@@ -1,6 +1,6 @@
 {
   "resources/css/app.css": {
-    "file": "assets/app-yAh7y1oZ.css",
+    "file": "assets/app-TQcdiwdd.css",
     "src": "resources/css/app.css",
     "isEntry": true,
     "name": "app",
@@ -9,7 +9,7 @@
     ]
   },
   "resources/css/filament/app/theme.css": {
-    "file": "assets/theme-Viy8ivRm.css",
+    "file": "assets/theme-CBTcXV1P.css",
     "src": "resources/css/filament/app/theme.css",
     "isEntry": true,
     "name": "theme",

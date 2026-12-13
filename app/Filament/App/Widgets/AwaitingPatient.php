@@ -102,7 +102,7 @@ class AwaitingPatient extends TableWidget
                             ->send();
                     }),
             ])
-            ->recordClasses(fn (AwaitingPatientEntry $record) => ($record->patient?->patient_histories_count ?? 0) === 0
+            ->recordClasses(fn (AwaitingPatientEntry $record) => (int) ($record->patient?->patient_histories_count ?? 0) === 0
                 ? 'waiting-new-row'
                 : 'waiting-return-row')
             ->toolbarActions([

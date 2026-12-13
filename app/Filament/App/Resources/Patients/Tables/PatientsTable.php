@@ -246,9 +246,9 @@ class PatientsTable
                 ->orderByDesc('awaiting_created_date')
                 ->orderByDesc('CreatedDate'))
             ->recordClasses(fn ($record) => match (true) {
-                $record->patient_histories_count === 0 => 'waiting-new-row',
-                ($record->active_awaiting_count ?? 0) > 0 && $record->patient_histories_count > 0 => 'waiting-return-row',
-                default => null,
+                (int) ($record->active_awaiting_count ?? 0) === 0 => null,
+                (int) ($record->patient_histories_count ?? 0) === 0 => 'waiting-new-row',
+                default => 'waiting-return-row',
             })
             ->toolbarActions([
                 BulkActionGroup::make([

@@ -18,7 +18,7 @@
 :is(.dark .waiting-new-row),
 :is(.dark .waiting-new-row) .fi-ta-record-content-ctn,
 :is(.dark .waiting-new-row) .fi-ta-record-content {
-    background-color: rgb(113 63 18 / 0.15) !important;
+    background-color: rgb(161 98 7 / 0.35) !important;
 }
 
 .waiting-return-row,
@@ -30,7 +30,7 @@
 :is(.dark .waiting-return-row),
 :is(.dark .waiting-return-row) .fi-ta-record-content-ctn,
 :is(.dark .waiting-return-row) .fi-ta-record-content {
-    background-color: rgb(131 24 67 / 0.28) !important;
+    background-color: rgb(157 23 77 / 0.4) !important;
 }
 
 canvas[x-ref="canvas"] {
