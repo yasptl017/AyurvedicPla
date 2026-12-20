@@ -50,6 +50,11 @@ class AwaitingPatient extends TableWidget
                     ->sortable('PatientId')
                     ->weight('bold'),
 
+                TextColumn::make('CreatedDate')
+                    ->label('Awaiting Since')
+                    ->dateTime('d/m/Y h:i A', config('app.timezone'))
+                    ->sortable(),
+
                 TextColumn::make('patient.Gender')
                     ->badge()
                     ->color(fn (string $state): string => match ($state) {
