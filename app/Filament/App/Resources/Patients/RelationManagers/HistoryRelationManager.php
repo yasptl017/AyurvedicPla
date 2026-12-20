@@ -45,7 +45,7 @@ class HistoryRelationManager extends RelationManager
         return $this->getOwnerRecord()
             ->patientHistories()
             ->with([
-                'patient:Id,complain_of,history_of',
+                'patient:Id,complain_of,history_of,Remark',
                 'reviewers',
                 'diseases:Id,Name',
                 'symptoms:Id,Name',

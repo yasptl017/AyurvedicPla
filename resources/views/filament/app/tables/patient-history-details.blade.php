@@ -538,8 +538,8 @@
         if ($record->NextAppointmentDate) {
             $metaItems[] = ['label' => 'Next Visit', 'value' => $record->NextAppointmentDate->timezone(config('app.timezone'))->format('d/m/Y h:i A')];
         }
-        if ($record->Remark) {
-            $metaItems[] = ['label' => 'Remark', 'value' => Str::limit($record->Remark, 100)];
+        if ($record->patient?->Remark) {
+            $metaItems[] = ['label' => 'Remark', 'value' => Str::limit($record->patient->Remark, 100)];
         }
         if ($record->Note) {
             $metaItems[] = ['label' => 'Note', 'value' => Str::limit($record->Note, 100)];

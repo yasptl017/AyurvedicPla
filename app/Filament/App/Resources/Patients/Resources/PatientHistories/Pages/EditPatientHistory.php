@@ -151,10 +151,10 @@ class EditPatientHistory extends EditRecord
 
     protected function afterSave(): void
     {
-        $this->syncPatientComplaint();
+        $this->syncPatientDetails();
     }
 
-    protected function syncPatientComplaint(): void
+    protected function syncPatientDetails(): void
     {
         if (! PatientHistoryVisibility::isVisible('info')) {
             return;
@@ -166,12 +166,17 @@ class EditPatientHistory extends EditRecord
             return;
         }
 
-        $complainOf = data_get($this->form->getRawState(), 'patient_complain_of');
+        $state = $this->form->getRawState();
+        $complainOf = data_get($state, 'patient_complain_of');
+        $updates = [
+            'complain_of' => filled($complainOf) ? trim((string) $complainOf) : null,
+        ];
+        if (array_key_exists('patient_remark', $state)) {
+            $updates['Remark'] = filled($state['patient_remark']) ? trim((string) $state['patient_remark']) : null;
+        }
 
         Patient::query()
             ->where('Id', $patientId)
-            ->update([
-                'complain_of' => filled($complainOf) ? trim((string) $complainOf) : null,
-            ]);
+            ->update($updates);
     }
 }

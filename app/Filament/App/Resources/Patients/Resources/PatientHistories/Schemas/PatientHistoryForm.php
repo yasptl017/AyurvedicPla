@@ -686,8 +686,7 @@ class PatientHistoryForm
                                             }
                                         };
                                     }),
-                                Textarea::make('Remark')
-                                    ->columnSpanFull(),
+                                self::patientRemarkField(),
                                 Textarea::make('Note')
                                     ->columnSpanFull(),
                             ];
@@ -1053,6 +1052,28 @@ class PatientHistoryForm
                     ->columnSpanFull(),
                 self::reviewersField(),
             ]);
+    }
+
+    public static function patientRemarkField(): Textarea
+    {
+        return Textarea::make('patient_remark')
+            ->label('Remark')
+            ->helperText('Shared across all histories for this patient.')
+            ->afterStateHydrated(function (Textarea $component, ?PatientHistory $record, $livewire): void {
+                if ($component->getState() !== null) {
+                    return;
+                }
+
+                $patientId = $record?->PatientId
+                    ?? $livewire->getParentRecord()?->getKey()
+                    ?? request()->route('patient');
+                if ($patientId) {
+                    $component->state(Patient::query()->whereKey($patientId)->value('Remark'));
+                }
+            })
+            ->dehydrated(false)
+            ->extraInputAttributes(['style' => 'background-color: #fee2e2; color: #7f1d1d;'])
+            ->columnSpanFull();
     }
 
     public static function reviewersField(): Select

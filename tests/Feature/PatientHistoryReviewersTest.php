@@ -91,6 +91,7 @@ it('saves and clears reviewers per visit and rejects doctors outside the clinic'
         $table->unsignedInteger('ClinicId');
         $table->text('complain_of')->nullable();
         $table->text('history_of')->nullable();
+        $table->text('Remark')->nullable();
         $table->softDeletes('DeletedDate');
     });
     foreach (['diseases', 'symptoms', 'modernsymptoms'] as $name) {

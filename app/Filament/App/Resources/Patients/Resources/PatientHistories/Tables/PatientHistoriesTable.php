@@ -30,7 +30,7 @@ class PatientHistoriesTable
     {
         return $table
             ->modifyQueryUsing(fn (Builder $query) => $query->with([
-                'patient:Id,complain_of,history_of',
+                'patient:Id,complain_of,history_of,Remark',
                 'diseases',
                 'symptoms',
                 'prescriptions.medicine',
