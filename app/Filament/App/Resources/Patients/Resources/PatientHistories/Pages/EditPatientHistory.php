@@ -152,6 +152,8 @@ class EditPatientHistory extends EditRecord
     protected function afterSave(): void
     {
         $this->syncPatientDetails();
+        // Relationship-only edits (vitals, diseases, etc.) must also count as history activity.
+        $this->getRecord()->touch();
     }
 
     protected function syncPatientDetails(): void

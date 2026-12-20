@@ -9,28 +9,34 @@
 @source '../../../../resources/views/**/*';
 @source '../../../../vendor/guava/calendar/resources/**/*';
 
-.waiting-new-row,
-.waiting-new-row .fi-ta-record-content-ctn,
-.waiting-new-row .fi-ta-record-content {
-    background-color: rgb(254 249 195) !important;
+.waiting-new-without-history {
+    --waiting-row: var(--waiting-new-without-history, #fef9c3);
+    --waiting-row-dark: var(--waiting-new-without-history-dark, rgb(161 98 7 / 0.35));
 }
 
-:is(.dark .waiting-new-row),
-:is(.dark .waiting-new-row) .fi-ta-record-content-ctn,
-:is(.dark .waiting-new-row) .fi-ta-record-content {
-    background-color: rgb(161 98 7 / 0.35) !important;
+.waiting-new-with-history-today {
+    --waiting-row: var(--waiting-new-with-history-today, #fce7f3);
+    --waiting-row-dark: var(--waiting-new-with-history-today-dark, rgb(157 23 77 / 0.4));
 }
 
-.waiting-return-row,
-.waiting-return-row .fi-ta-record-content-ctn,
-.waiting-return-row .fi-ta-record-content {
-    background-color: rgb(252 231 243) !important;
+.waiting-returning-without-activity {
+    --waiting-row: var(--waiting-returning-without-activity, #fce7f3);
+    --waiting-row-dark: var(--waiting-returning-without-activity-dark, rgb(157 23 77 / 0.4));
 }
 
-:is(.dark .waiting-return-row),
-:is(.dark .waiting-return-row) .fi-ta-record-content-ctn,
-:is(.dark .waiting-return-row) .fi-ta-record-content {
-    background-color: rgb(157 23 77 / 0.4) !important;
+.waiting-returning-with-activity {
+    --waiting-row: var(--waiting-returning-with-activity, #fce7f3);
+    --waiting-row-dark: var(--waiting-returning-with-activity-dark, rgb(157 23 77 / 0.4));
+}
+
+:is(.waiting-new-without-history, .waiting-new-with-history-today, .waiting-returning-without-activity, .waiting-returning-with-activity),
+:is(.waiting-new-without-history, .waiting-new-with-history-today, .waiting-returning-without-activity, .waiting-returning-with-activity) :is(.fi-ta-record-content-ctn, .fi-ta-record-content) {
+    background-color: var(--waiting-row) !important;
+}
+
+.dark :is(.waiting-new-without-history, .waiting-new-with-history-today, .waiting-returning-without-activity, .waiting-returning-with-activity),
+.dark :is(.waiting-new-without-history, .waiting-new-with-history-today, .waiting-returning-without-activity, .waiting-returning-with-activity) :is(.fi-ta-record-content-ctn, .fi-ta-record-content) {
+    background-color: var(--waiting-row-dark) !important;
 }
 
 canvas[x-ref="canvas"] {

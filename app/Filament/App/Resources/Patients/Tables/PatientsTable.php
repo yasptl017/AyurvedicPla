@@ -6,6 +6,7 @@ use App\Models\AwaitingPatientEntry;
 use App\Models\Disease;
 use App\Models\Patient;
 use App\Models\PatientHistory;
+use App\Support\AwaitingPatientColors;
 use App\Support\ExcelExport;
 use Carbon\Carbon;
 use Filament\Actions\Action;
@@ -36,6 +37,7 @@ class PatientsTable
     {
         return $table
             ->poll('30s')
+            ->extraAttributes(fn (): array => AwaitingPatientColors::tableAttributes())
             ->columns([
                 // 1. STACKED: Full Name with Email below it
                 TextColumn::make('FirstName')
@@ -244,17 +246,15 @@ class PatientsTable
                         ->orderByDesc('CreatedDate')
                         ->limit(1),
                 ])
-                ->withCount('patientHistories')
+                ->tap(fn (Builder $query) => AwaitingPatientColors::withHistoryActivity($query))
                 ->withCount([
                     'awaitingEntries as active_awaiting_count' => fn (Builder $awaitingQuery) => $awaitingQuery
                         ->where('ClinicId', Filament::getTenant()?->Id)
                         ->whereDate('QueueDate', now()->timezone(config('app.timezone'))->toDateString()),
                 ]))
-            ->recordClasses(fn ($record) => match (true) {
-                (int) ($record->active_awaiting_count ?? 0) === 0 => null,
-                (int) ($record->patient_histories_count ?? 0) === 0 => 'waiting-new-row',
-                default => 'waiting-return-row',
-            })
+            ->recordClasses(fn ($record) => (int) ($record->active_awaiting_count ?? 0) > 0
+                ? AwaitingPatientColors::rowClass($record)
+                : null)
             ->toolbarActions([
                 BulkActionGroup::make([
                     DeleteBulkAction::make(),

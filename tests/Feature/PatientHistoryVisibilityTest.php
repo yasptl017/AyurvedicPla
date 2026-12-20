@@ -7,6 +7,7 @@ use App\Models\Clinic;
 use App\Models\FungalInfection;
 use App\Models\PatientHistory;
 use App\Models\User;
+use App\Support\AwaitingPatientColors;
 use App\Support\PatientHistoryVisibility;
 use Filament\Facades\Filament;
 use Filament\Schemas\Schema as FormSchema;
@@ -27,6 +28,7 @@ beforeEach(function () {
         $table->softDeletes('DeletedDate');
     });
     (require database_path('migrations/2026_12_20_000002_add_history_form_visibility_to_doctors_table.php'))->up();
+    (require database_path('migrations/2026_12_20_000004_add_awaiting_patient_colors_to_doctors_table.php'))->up();
     DB::table('doctors')->insert([['ClinicUrl' => 'first'], ['ClinicUrl' => 'second']]);
     Schema::create('panchakarmas', function (Blueprint $table) {
         $table->id('Id');
@@ -58,6 +60,25 @@ it('lists every history form and saves visibility for the current clinic', funct
         ->call('save')
         ->assertHasNoFormErrors();
     expect(Clinic::find(1)->HiddenHistoryForms)->toBe([]);
+});
+
+it('saves four independent waiting colours only for the current clinic', function () {
+    $page = Livewire::test(Visibility::class);
+    foreach (AwaitingPatientColors::DEFAULTS as $key => $color) {
+        $page->assertFormSet(["awaiting_colors.{$key}" => $color]);
+    }
+    $colors = array_combine(array_keys(AwaitingPatientColors::DEFAULTS), ['#112233', '#445566', '#778899', '#aabbcc']);
+    $page->fillForm(['awaiting_colors' => $colors])->call('save')->assertHasNoFormErrors();
+    expect(Clinic::find(1)->AwaitingPatientColors)->toBe($colors)
+        ->and(Clinic::find(2)->AwaitingPatientColors)->toBeNull();
+
+    Filament::setTenant(Clinic::findOrFail(1));
+    Livewire::test(Visibility::class)->assertFormSet(['awaiting_colors' => $colors]);
+    expect(AwaitingPatientColors::tableAttributes()['style'])->toContain('--waiting-returning-with-activity: #aabbcc');
+
+    $page->fillForm(['awaiting_colors.new_without_history' => 'red; display:none'])
+        ->call('save')->assertHasFormErrors(['awaiting_colors.new_without_history']);
+    expect(Clinic::find(1)->AwaitingPatientColors)->toBe($colors);
 });
 
 it('omits hidden tabs from history forms and restores them when shown', function () {

@@ -4,6 +4,7 @@ namespace App\Filament\App\Widgets;
 
 use App\Filament\App\Resources\Patients\PatientResource;
 use App\Models\AwaitingPatientEntry;
+use App\Support\AwaitingPatientColors;
 use Filament\Actions\Action;
 use Filament\Actions\BulkActionGroup;
 use Filament\Facades\Filament;
@@ -21,11 +22,13 @@ class AwaitingPatient extends TableWidget
     public function table(Table $table): Table
     {
         return $table
+            ->poll('30s')
+            ->extraAttributes(fn (): array => AwaitingPatientColors::tableAttributes())
             ->query(fn (): Builder => AwaitingPatientEntry::query()
                 ->where('ClinicId', Filament::getTenant()?->Id)
                 ->whereDate('QueueDate', now()->timezone(config('app.timezone'))->toDateString())
                 ->with([
-                    'patient' => fn ($query) => $query->withCount('patientHistories'),
+                    'patient' => fn ($query) => AwaitingPatientColors::withHistoryActivity($query->getQuery()),
                 ])
                 ->latest('CreatedDate'))
             ->recordUrl(fn (AwaitingPatientEntry $record): string => PatientResource::getUrl('edit', ['record' => $record->PatientId]))
@@ -107,9 +110,7 @@ class AwaitingPatient extends TableWidget
                             ->send();
                     }),
             ])
-            ->recordClasses(fn (AwaitingPatientEntry $record) => (int) ($record->patient?->patient_histories_count ?? 0) === 0
-                ? 'waiting-new-row'
-                : 'waiting-return-row')
+            ->recordClasses(fn (AwaitingPatientEntry $record) => AwaitingPatientColors::rowClass($record->patient))
             ->toolbarActions([
                 BulkActionGroup::make([
                     //
