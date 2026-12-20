@@ -44,7 +44,8 @@ it('shows the latest waiting timestamp when a patient returns after a visit', fu
         ->assertSee('20/12/2026 09:10 AM');
 
     $this->travelTo(Carbon::parse('2026-12-20 10:00:00', config('app.timezone')));
-    $patient->patientHistories()->create();
+    // The main doctor's Save on the history completes the visit (see PatientHistoryWaitingWorkflowTest).
+    AwaitingPatientEntry::removeForClinicAndPatientOnDate(1, $patient->Id);
     expect($original->fresh()->trashed())->toBeTrue();
 
     $this->travelTo(Carbon::parse($returnDate, config('app.timezone')));

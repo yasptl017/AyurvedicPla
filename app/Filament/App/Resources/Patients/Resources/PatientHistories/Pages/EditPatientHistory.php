@@ -2,8 +2,8 @@
 
 namespace App\Filament\App\Resources\Patients\Resources\PatientHistories\Pages;
 
+use App\Filament\App\Resources\Patients\Resources\PatientHistories\Pages\Concerns\ManagesWaitingList;
 use App\Filament\App\Resources\Patients\Resources\PatientHistories\PatientHistoryResource;
-use App\Models\AwaitingPatientEntry;
 use App\Models\Patient;
 use App\Models\PatientHistory;
 use App\Support\PatientHistoryVisibility;
@@ -11,13 +11,13 @@ use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\ForceDeleteAction;
 use Filament\Actions\RestoreAction;
-use Filament\Facades\Filament;
-use Filament\Notifications\Notification;
 use Filament\Resources\Pages\EditRecord;
 use Filament\Support\Icons\Heroicon;
 
 class EditPatientHistory extends EditRecord
 {
+    use ManagesWaitingList;
+
     protected static string $resource = PatientHistoryResource::class;
 
     protected function getSaveFormAction(): Action
@@ -62,44 +62,21 @@ class EditPatientHistory extends EditRecord
     protected function getAddToWaitingListAction(): Action
     {
         return Action::make('addToWaitingList')
-            ->label(fn (): string => $this->isPatientInTodaysWaitingList() ? 'In Waiting' : 'Add to Waiting')
+            ->label('Save & Add to Waiting')
             ->icon(Heroicon::OutlinedClock)
             ->color('warning')
-            ->disabled(fn (): bool => $this->isPatientInTodaysWaitingList())
-            ->requiresConfirmation()
-            ->modalHeading('Add patient to waiting list')
-            ->modalDescription('This sends the patient back to today\'s waiting list.')
-            ->action(function (PatientHistory $record): void {
-                AwaitingPatientEntry::addForClinicAndPatient(
-                    clinicId: $this->getWaitingListClinicId(),
-                    patientId: $record->PatientId,
-                );
+            ->tooltip('Saves this history and keeps the patient in today\'s waiting list for the main doctor.')
+            ->action(function (): void {
+                $this->keepPatientInWaitingList = true;
 
-                Notification::make()
-                    ->success()
-                    ->title('Patient added to today\'s waiting list')
-                    ->send();
+                try {
+                    $this->save();
+                } finally {
+                    $this->keepPatientInWaitingList = false;
+                }
+
+                $this->addPatientToTodaysWaitingList();
             });
-    }
-
-    protected function isPatientInTodaysWaitingList(): bool
-    {
-        $clinicId = $this->getWaitingListClinicId();
-
-        if (! $clinicId) {
-            return false;
-        }
-
-        return AwaitingPatientEntry::query()
-            ->where('ClinicId', $clinicId)
-            ->where('PatientId', $this->getRecord()->PatientId)
-            ->whereDate('QueueDate', now()->timezone(config('app.timezone'))->toDateString())
-            ->exists();
-    }
-
-    protected function getWaitingListClinicId(): int|string|null
-    {
-        return Filament::getTenant()?->Id ?? $this->getRecord()->patient?->ClinicId;
     }
 
     protected function getPrintAction(string $name): Action
@@ -154,6 +131,7 @@ class EditPatientHistory extends EditRecord
         $this->syncPatientDetails();
         // Relationship-only edits (vitals, diseases, etc.) must also count as history activity.
         $this->getRecord()->touch();
+        $this->completeWaitingVisit();
     }
 
     protected function syncPatientDetails(): void
