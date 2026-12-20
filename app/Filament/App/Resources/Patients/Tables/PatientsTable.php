@@ -112,7 +112,16 @@ class PatientsTable
                     ->color('success')
                     ->action(fn (HasTable $livewire) => static::exportToExcel($livewire)),
             ])
-            ->defaultSort('CreatedDate', 'desc')->filters([
+            ->defaultSort(fn (Builder $query): Builder => $query
+                ->orderByRaw('CASE WHEN active_awaiting_count > 0 THEN 0 ELSE 1 END')
+                ->orderByRaw('CASE
+                    WHEN active_awaiting_count > 0 THEN COALESCE(awaiting_created_date, patients.CreatedDate)
+                    WHEN last_visit_date IS NULL THEN COALESCE(awaiting_created_date, patients.CreatedDate)
+                    WHEN awaiting_created_date > last_visit_date THEN awaiting_created_date
+                    ELSE last_visit_date
+                END DESC')
+                ->orderByDesc('patients.CreatedDate'))
+            ->filters([
                 Filter::make('visit_date_range')
                     ->label('Visit Dates')
                     ->form([
@@ -232,7 +241,6 @@ class PatientsTable
                         ->select('CreatedDate')
                         ->whereColumn('PatientId', 'patients.Id')
                         ->where('ClinicId', Filament::getTenant()?->Id)
-                        ->whereDate('QueueDate', now()->timezone(config('app.timezone'))->toDateString())
                         ->orderByDesc('CreatedDate')
                         ->limit(1),
                 ])
@@ -241,10 +249,7 @@ class PatientsTable
                     'awaitingEntries as active_awaiting_count' => fn (Builder $awaitingQuery) => $awaitingQuery
                         ->where('ClinicId', Filament::getTenant()?->Id)
                         ->whereDate('QueueDate', now()->timezone(config('app.timezone'))->toDateString()),
-                ])
-                ->orderByRaw('CASE WHEN active_awaiting_count > 0 THEN 0 ELSE 1 END')
-                ->orderByDesc('awaiting_created_date')
-                ->orderByDesc('CreatedDate'))
+                ]))
             ->recordClasses(fn ($record) => match (true) {
                 (int) ($record->active_awaiting_count ?? 0) === 0 => null,
                 (int) ($record->patient_histories_count ?? 0) === 0 => 'waiting-new-row',
