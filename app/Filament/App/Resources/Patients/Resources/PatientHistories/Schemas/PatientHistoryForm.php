@@ -110,6 +110,18 @@ class PatientHistoryForm
                                 Select::make('diseases')
                                     ->columnSpanFull()
                                     ->multiple()
+                                    ->extraAlpineAttributes([
+                                        'x-init' => <<<'JS'
+                                            $watch('state', (value, previous) => {
+                                                if ((value ?? []).length > (previous ?? []).length && select?.isOpen) {
+                                                    $nextTick(() => {
+                                                        select.closeDropdown()
+                                                        select.selectButton.focus()
+                                                    })
+                                                }
+                                            })
+                                            JS,
+                                    ])
                                     ->relationship(
                                         name: 'diseases',
                                         titleAttribute: 'Name',
