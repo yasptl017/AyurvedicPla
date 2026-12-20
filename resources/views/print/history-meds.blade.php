@@ -149,6 +149,8 @@
     </table>
 </div>
 
+@include('print.partials.print-button')
+
 <script>
     window.addEventListener('afterprint', () => {
         setTimeout(() => { window.close(); }, 100);

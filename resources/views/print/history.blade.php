@@ -262,6 +262,8 @@
     </div>
 </div>
 
+@include('print.partials.print-button')
+
 <script>
     window.addEventListener('afterprint', () => {
         setTimeout(() => {
