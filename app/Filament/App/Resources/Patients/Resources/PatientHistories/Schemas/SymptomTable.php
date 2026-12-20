@@ -27,7 +27,7 @@ class SymptomTable
                 TextColumn::make('Name')
                     ->description(fn(Symptom $symptom) => $symptom->NameGujarati)
                     ->searchable()
-            ])->defaultPaginationPageOption(10);
+            ])->defaultPaginationPageOption(25);
 
     }
 

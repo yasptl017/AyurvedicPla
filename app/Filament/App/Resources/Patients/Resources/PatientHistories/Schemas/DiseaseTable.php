@@ -14,7 +14,7 @@ class DiseaseTable
             ->columns([
                 TextColumn::make('Name')
                     ->searchable(),
-            ])->paginated([5, 10, 25])->defaultPaginationPageOption(10)->headerActions([
+            ])->paginated([5, 10, 25])->defaultPaginationPageOption(25)->headerActions([
                 CreateAction::make('Create Disease')
             ]);
 
