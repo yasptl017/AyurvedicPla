@@ -94,6 +94,20 @@
             </x-slot>
 
             @include('filament.app.tables.patient-history-details', ['record' => $history])
+
+            <div class="mt-3 flex flex-wrap items-center gap-2" wire:key="reviewers-{{ $history->Id }}">
+                <span class="text-sm font-medium">Reviewed by</span>
+                @foreach ($history->reviewers as $doctor)
+                    <x-filament::badge color="gray">{{ $doctor->displayName() }}</x-filament::badge>
+                @endforeach
+                <x-filament::button
+                    size="sm"
+                    outlined
+                    wire:click="mountAction('editReviewers', { historyId: '{{ $history->Id }}' })"
+                >
+                    {{ $history->reviewers->isEmpty() ? 'Add reviewers' : 'Edit reviewers' }}
+                </x-filament::button>
+            </div>
         </x-filament::section>
     @empty
         <x-filament::section compact heading="No Histories">
@@ -106,4 +120,6 @@
             </p>
         </x-filament::section>
     @endforelse
+
+    <x-filament-actions::modals />
 </div>

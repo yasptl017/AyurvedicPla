@@ -3,7 +3,9 @@
 namespace App\Filament\App\Resources\Patients\RelationManagers;
 
 use App\Filament\App\Resources\Patients\Resources\PatientHistories\PatientHistoryResource;
+use App\Filament\App\Resources\Patients\Resources\PatientHistories\Schemas\PatientHistoryForm;
 use App\Models\PatientHistory;
+use Filament\Actions\EditAction;
 use Filament\Resources\RelationManagers\RelationManager;
 use Filament\Schemas\Components\View;
 use Filament\Schemas\Schema;
@@ -44,6 +46,7 @@ class HistoryRelationManager extends RelationManager
             ->patientHistories()
             ->with([
                 'patient:Id,complain_of,history_of',
+                'reviewers',
                 'diseases:Id,Name',
                 'symptoms:Id,Name',
                 'modernSymptoms:Id,Name',
@@ -65,6 +68,18 @@ class HistoryRelationManager extends RelationManager
             ))
             ->latest('CreatedDate')
             ->get();
+    }
+
+    public function editReviewersAction(): EditAction
+    {
+        return EditAction::make('editReviewers')
+            ->record(fn (array $arguments): PatientHistory => $this->getOwnerRecord()
+                ->patientHistories()
+                ->findOrFail($arguments['historyId']))
+            ->modal()
+            ->modalHeading('Reviewing doctors')
+            ->schema([PatientHistoryForm::reviewersField()])
+            ->successNotificationTitle('Reviewers saved');
     }
 
     public function repeatHistory(int|string $historyId): void

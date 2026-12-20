@@ -44,6 +44,12 @@ class PatientHistory extends Model implements Eventable
         return $this->belongsTo(Patient::class, 'PatientId');
     }
 
+    public function reviewers(): BelongsToMany
+    {
+        return $this->belongsToMany(ClinicDoctor::class, 'patient_history_reviewers', 'patient_history_id', 'clinic_doctor_id')
+            ->withTrashed();
+    }
+
     public function diseases(): BelongsToMany
     {
         return $this->belongsToMany(Disease::class, 'patienthistorydiseases', 'PatientHistoryId', 'DiseaseId')->withPivot([

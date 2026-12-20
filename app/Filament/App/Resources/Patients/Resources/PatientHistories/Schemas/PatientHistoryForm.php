@@ -3,6 +3,7 @@
 namespace App\Filament\App\Resources\Patients\Resources\PatientHistories\Schemas;
 
 use App\Models\Anupana;
+use App\Models\ClinicDoctor;
 use App\Models\Disease;
 use App\Models\DiseaseType;
 use App\Models\DiseaseTypeMedicine;
@@ -43,6 +44,7 @@ use Filament\Schemas\Components\Utilities\Get;
 use Filament\Schemas\Components\Utilities\Set;
 use Filament\Schemas\Schema;
 use Filament\Support\Enums\Width;
+use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\HtmlString;
 use Illuminate\Support\Str;
@@ -1034,7 +1036,30 @@ class PatientHistoryForm
                         ]),
 
                 ])->columnSpanFull(),
+                self::reviewersField(),
             ]);
+    }
+
+    public static function reviewersField(): Select
+    {
+        return Select::make('reviewers')
+            ->label('Reviewed by')
+            ->placeholder('Select one or more doctors')
+            ->multiple()
+            ->relationship('reviewers', 'name', modifyQueryUsing: function (Builder $query, ?PatientHistory $record): Builder {
+                // A deleted doctor is only an option on visits they already reviewed.
+                return $query->where(function (Builder $query) use ($record) {
+                    $query->whereNull('clinic_doctors.deleted_at');
+
+                    if ($record?->exists) {
+                        $query->orWhere('patient_history_reviewers.patient_history_id', $record->getKey());
+                    }
+                })->orderBy('clinic_doctors.name');
+            })
+            ->getOptionLabelFromRecordUsing(fn (ClinicDoctor $record): string => $record->displayName())
+            ->searchable(['name', 'specialization'])
+            ->preload()
+            ->columnSpanFull();
     }
 
     protected static function getDiseaseTypesData($diseaseIds): array
