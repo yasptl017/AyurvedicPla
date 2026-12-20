@@ -17,7 +17,6 @@ use Filament\Tables\Columns\TextColumn;
 use Filament\Tables\Table;
 use Filament\Widgets\TableWidget;
 use Illuminate\Database\Eloquent\Builder;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\HtmlString;
 use Symfony\Component\HttpFoundation\StreamedResponse;
 
@@ -28,13 +27,9 @@ class Pharmarcy extends TableWidget
     public function table(Table $table): Table
     {
         return $table
+            ->poll('30s')
             ->query(fn (): Builder => PatientHistory::query()
                 ->whereHas('patient', fn ($query) => $query->where('ClinicId', Filament::getTenant()->Id))
-                ->whereIn(DB::raw('(PatientId, CreatedDate)'), function ($query) {
-                    $query->select('PatientId', DB::raw('MAX(CreatedDate)'))
-                        ->from('patienthistories')
-                        ->groupBy('PatientId');
-                })
                 ->latest('CreatedDate'))
             ->columns([
                 TextColumn::make('patient')
@@ -76,11 +71,12 @@ class Pharmarcy extends TableWidget
                 // Stack 3: Financials (Consultation + Medicine Fees)
                 TextColumn::make('ConsultationFee')
                     ->label('Fees')
-                    ->numeric()
+                    ->numeric(decimalPlaces: 2)
+                    ->default(0)
                     ->weight(FontWeight::Bold)
                     ->prefix('Consult: ')
                     ->suffix(fn (PatientHistory $record): string => $record->ConsultationFeePaymentMode ? ' ('.$record->ConsultationFeePaymentMode->getLabel().')' : '')
-                    ->description(fn (PatientHistory $record) => 'Meds: '.number_format($record->MedicinesFee)
+                    ->description(fn (PatientHistory $record) => 'Meds: '.number_format($record->MedicinesFee ?? 0, 2)
                         .($record->MedicinesFeePaymentMode ? ' ('.$record->MedicinesFeePaymentMode->getLabel().')' : ''))
                     ->sortable(),
                 // Stack 4: Timeline (Created + Next Date)
@@ -105,16 +101,16 @@ class Pharmarcy extends TableWidget
             ])
             ->recordActions([
                 Action::make('editFees')
-                    ->label(fn (PatientHistory $record): string => $this->hasFees($record) ? 'Edit Fees' : 'Add Fees')
+                    ->label('Edit Fees')
                     ->button()
-                    ->color(fn (PatientHistory $record): string => $this->hasFees($record) ? 'warning' : 'success')
-                    ->icon(fn (PatientHistory $record): string => $this->hasFees($record) ? 'heroicon-o-pencil-square' : 'heroicon-o-currency-rupee')
-                    ->modalHeading(fn (PatientHistory $record): string => $this->hasFees($record) ? 'Edit Fees' : 'Add Fees')
+                    ->color('warning')
+                    ->icon('heroicon-o-pencil-square')
+                    ->modalHeading('Edit Fees')
                     ->modalWidth('md')
                     ->fillForm(fn (PatientHistory $record): array => [
-                        'ConsultationFee' => (float) $record->ConsultationFee ?: null,
+                        'ConsultationFee' => (float) ($record->ConsultationFee ?? 0),
                         'ConsultationFeePaymentMode' => $record->ConsultationFeePaymentMode ?? PaymentMode::Cash,
-                        'MedicinesFee' => (float) $record->MedicinesFee ?: null,
+                        'MedicinesFee' => (float) ($record->MedicinesFee ?? 0),
                         'MedicinesFeePaymentMode' => $record->MedicinesFeePaymentMode ?? PaymentMode::Cash,
                     ])
                     ->schema([
@@ -185,11 +181,6 @@ class Pharmarcy extends TableWidget
                     //
                 ]),
             ]);
-    }
-
-    protected function hasFees(PatientHistory $record): bool
-    {
-        return (float) $record->ConsultationFee > 0 || (float) $record->MedicinesFee > 0;
     }
 
     protected function exportToExcel(): StreamedResponse

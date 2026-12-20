@@ -5,6 +5,7 @@ namespace App\Filament\App\Resources\Patients\Resources\PatientHistories\Pages;
 use App\Filament\App\Resources\Patients\PatientResource;
 use App\Filament\App\Resources\Patients\Resources\PatientHistories\PatientHistoryResource;
 use App\Models\Patient;
+use App\Support\PatientHistoryVisibility;
 use Filament\Actions\Action;
 use Filament\Resources\Pages\CreateRecord;
 use Filament\Support\Icons\Heroicon;
@@ -102,6 +103,10 @@ class CreatePatientHistory extends CreateRecord
 
     protected function syncPatientComplaint(): void
     {
+        if (! PatientHistoryVisibility::isVisible('info')) {
+            return;
+        }
+
         $patientId = $this->getRecord()?->PatientId;
 
         if (! $patientId) {

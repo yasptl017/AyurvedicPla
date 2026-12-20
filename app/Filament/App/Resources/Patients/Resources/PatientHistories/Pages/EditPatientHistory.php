@@ -6,6 +6,7 @@ use App\Filament\App\Resources\Patients\Resources\PatientHistories\PatientHistor
 use App\Models\AwaitingPatientEntry;
 use App\Models\Patient;
 use App\Models\PatientHistory;
+use App\Support\PatientHistoryVisibility;
 use Filament\Actions\Action;
 use Filament\Actions\DeleteAction;
 use Filament\Actions\ForceDeleteAction;
@@ -155,6 +156,10 @@ class EditPatientHistory extends EditRecord
 
     protected function syncPatientComplaint(): void
     {
+        if (! PatientHistoryVisibility::isVisible('info')) {
+            return;
+        }
+
         $patientId = $this->getRecord()?->PatientId;
 
         if (! $patientId) {

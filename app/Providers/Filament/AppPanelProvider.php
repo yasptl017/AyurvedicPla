@@ -11,6 +11,7 @@ use App\Livewire\UserRegistration;
 use App\Models\Clinic;
 use App\Filament\App\Pages\Pharmacy;
 use App\Filament\App\Pages\Staffs;
+use App\Filament\App\Pages\Visibility;
 use Filament\Http\Middleware\Authenticate;
 use Filament\Http\Middleware\AuthenticateSession;
 use Filament\Http\Middleware\DisableBladeIconComponents;
@@ -50,6 +51,7 @@ class AppPanelProvider extends PanelProvider
                 ClinicProfile::class,
                 Pharmacy::class,
                 Staffs::class,
+                Visibility::class,
             ])
             ->resources([
                 MedicineResource::class,

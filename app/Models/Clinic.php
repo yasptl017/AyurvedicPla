@@ -33,6 +33,7 @@ class Clinic extends Model implements HasName
     {
         return [
             'IsDeleted' => 'boolean',
+            'HiddenHistoryForms' => 'array',
         ];
     }
 }

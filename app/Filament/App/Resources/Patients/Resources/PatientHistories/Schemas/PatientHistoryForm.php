@@ -16,6 +16,7 @@ use App\Models\PatientHistory;
 use App\Models\RogaPariksa;
 use App\Models\TimeOfAdministration;
 use App\Support\AppointmentAvailability;
+use App\Support\PatientHistoryVisibility;
 use Closure;
 use emmanpbarrameda\FilamentTakePictureField\Forms\Components\TakePicture;
 use Filament\Actions\Action;
@@ -56,8 +57,8 @@ class PatientHistoryForm
     {
         return $schema
             ->components([
-                Tabs::make('Tabs')->schema([
-                    Tabs\Tab::make('Info')
+                Tabs::make('Tabs')->schema(fn (): array => array_values(array_intersect_key([
+                    'info' => Tabs\Tab::make('Info')
                         ->badge(fn (?PatientHistory $record) => $record?->prescriptions()->exists() ? '●' : null)
                         ->badgeColor('danger')
                         ->schema(function (?PatientHistory $record) {
@@ -691,7 +692,7 @@ class PatientHistoryForm
                                     ->columnSpanFull(),
                             ];
                         })->columns(3),
-                    Tabs\Tab::make('Vital')
+                    'vital' => Tabs\Tab::make('Vital')
                         ->badge(fn (?PatientHistory $record) => self::hasFilledFields($record?->vital) ? '●' : null)
                         ->badgeColor('danger')
                         ->schema([
@@ -706,7 +707,7 @@ class PatientHistoryForm
                                     TextInput::make('DiabetesCount')->default(''),
                                 ]),
                         ]),
-                    Tabs\Tab::make('Gynec History')
+                    'gynec' => Tabs\Tab::make('Gynec History')
                         ->badge(fn (?PatientHistory $record) => self::hasFilledFields($record?->womenHistory) ? '●' : null)
                         ->badgeColor('danger')
                         ->schema([
@@ -878,7 +879,7 @@ class PatientHistoryForm
                                         ]),
                                 ]),
                         ]),
-                    Tabs\Tab::make('Panchakarma')
+                    'panchakarma' => Tabs\Tab::make('Panchakarma')
                         ->badge(fn (?PatientHistory $record) => $record?->patientHistoryPanchakarmas()->whereNotNull('Detail')->where('Detail', '!=', '')->exists() ? '●' : null)
                         ->badgeColor('danger')
                         ->schema(
@@ -929,16 +930,16 @@ class PatientHistoryForm
                                     }),
                             ]
                         ),
-                    self::rogaPariska(),
+                    'roga_pariksa' => self::rogaPariska(),
 
-                    Tabs\Tab::make('HetuPariksa')
+                    'hetu_pariksa' => Tabs\Tab::make('HetuPariksa')
                         ->badge(fn (?PatientHistory $record) => self::hasFilledFields($record?->hetuPariksa) ? '●' : null)
                         ->badgeColor('danger')
                         ->schema([
                             HetuPariksaForm::configure($schema),
                         ]),
 
-                    Tabs\Tab::make('AstavidhyaPariksha')
+                    'astavidhya_pariksha' => Tabs\Tab::make('AstavidhyaPariksha')
                         ->label('Astavidhya Pariksha')
                         ->badge(fn (?PatientHistory $record) => self::hasFilledFields($record?->astavidhyaPariksha) ? '●' : null)
                         ->badgeColor('danger')
@@ -946,7 +947,7 @@ class PatientHistoryForm
                             AstavidhyaParikshaForm::configure(),
                         ]),
 
-                    Tabs\Tab::make('FungalInfection')
+                    'fungal_infection' => Tabs\Tab::make('FungalInfection')
                         ->label('Fungal Infection')
                         ->badge(fn (?PatientHistory $record) => self::hasFilledFields($record?->fungalInfection) ? '●' : null)
                         ->badgeColor('danger')
@@ -954,7 +955,7 @@ class PatientHistoryForm
                             FungalInfectionForm::configure(),
                         ]),
 
-                    Tabs\Tab::make('Patient Reports')
+                    'patient_reports' => Tabs\Tab::make('Patient Reports')
                         ->badge(fn (?PatientHistory $record) => $record?->patientRecords()->exists() ? '●' : null)
                         ->badgeColor('danger')
                         ->schema([
@@ -979,7 +980,7 @@ class PatientHistoryForm
                                 ->defaultItems(0),
                         ]),
 
-                    Tabs\Tab::make('Sketches')
+                    'sketches' => Tabs\Tab::make('Sketches')
                         ->badge(fn (?PatientHistory $record) => $record?->sketches()->exists() ? '●' : null)
                         ->badgeColor('danger')
                         ->schema([
@@ -1000,7 +1001,7 @@ class PatientHistoryForm
                                 ->defaultItems(0),
                         ]),
 
-                    Tabs\Tab::make('Captures')
+                    'captures' => Tabs\Tab::make('Captures')
                         ->badge(fn (?PatientHistory $record) => $record?->captures()->exists() ? '●' : null)
                         ->badgeColor('danger')
                         ->schema([
@@ -1025,7 +1026,7 @@ class PatientHistoryForm
                                 ->defaultItems(0),
                         ]),
 
-                    Tabs\Tab::make('Patient Files')
+                    'patient_files' => Tabs\Tab::make('Patient Files')
                         ->badge(fn (?PatientHistory $record) => $record?->patientFiles()->exists() ? '●' : null)
                         ->badgeColor('danger')
                         ->schema([
@@ -1047,7 +1048,9 @@ class PatientHistoryForm
                                 ->defaultItems(0),
                         ]),
 
-                ])->columnSpanFull(),
+                ], PatientHistoryVisibility::visibleForms())))
+                    ->visible(fn (): bool => PatientHistoryVisibility::visibleForms() !== [])
+                    ->columnSpanFull(),
                 self::reviewersField(),
             ]);
     }

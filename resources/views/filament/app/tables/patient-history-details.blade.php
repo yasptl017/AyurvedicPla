@@ -1,4 +1,5 @@
 @php
+    use App\Support\PatientHistoryVisibility;
     use Illuminate\Database\Eloquent\Model;
     use Illuminate\Support\Str;
 
@@ -132,6 +133,8 @@
     if ($patientFiles->isNotEmpty()) {
         $detailButtons['patient_files'] = 'Patient Files';
     }
+
+    $detailButtons = array_intersect_key($detailButtons, PatientHistoryVisibility::visibleForms());
 
     $historyEditUrl = \App\Filament\App\Resources\Patients\Resources\PatientHistories\PatientHistoryResource::getUrl('edit', [
         'record' => $record->Id,
@@ -455,7 +458,7 @@
         </div>
     </div>
 
-    @if ($diseases->isNotEmpty() || $symptoms->isNotEmpty() || $modernSymptoms->isNotEmpty())
+    @if (PatientHistoryVisibility::isVisible('info') && ($diseases->isNotEmpty() || $symptoms->isNotEmpty() || $modernSymptoms->isNotEmpty()))
         <table style="width:100%;border-collapse:collapse;">
             <tbody>
                 <tr>
@@ -488,7 +491,7 @@
         </table>
     @endif
 
-    @if ($prescriptions->isNotEmpty())
+    @if (PatientHistoryVisibility::isVisible('info') && $prescriptions->isNotEmpty())
         <div style="border:1px solid #d1d5db;border-radius:6px;overflow:hidden;">
             <table style="width:100%;border-collapse:collapse;">
                 <thead>
@@ -542,7 +545,7 @@
             $metaItems[] = ['label' => 'Note', 'value' => Str::limit($record->Note, 100)];
         }
     @endphp
-    @if (count($metaItems))
+    @if (PatientHistoryVisibility::isVisible('info') && count($metaItems))
         <div style="border:1px solid #d1d5db;border-radius:6px;overflow:hidden;">
             <table style="width:100%;border-collapse:collapse;">
                 <tbody>

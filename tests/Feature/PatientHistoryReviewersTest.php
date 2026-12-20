@@ -28,6 +28,7 @@ beforeEach(function () {
         $table->softDeletes('DeletedDate');
     });
     DB::table('doctors')->insert([['ClinicUrl' => 'first'], ['ClinicUrl' => 'second']]);
+    (require database_path('migrations/2026_12_20_000002_add_history_form_visibility_to_doctors_table.php'))->up();
     Schema::create('panchakarmas', function (Blueprint $table) {
         $table->id('Id');
         $table->string('Name');
