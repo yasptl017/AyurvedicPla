@@ -1001,13 +1001,13 @@ class PatientHistoryForm
                                 ->defaultItems(0),
                         ]),
 
-                    'captures' => Tabs\Tab::make('Captures')
+                    'captures' => Tabs\Tab::make('Capture Photos')
                         ->badge(fn (?PatientHistory $record) => $record?->captures()->exists() ? '●' : null)
                         ->badgeColor('danger')
                         ->schema([
                             Repeater::make('captures')
                                 ->relationship('captures')
-                                ->label('Captures')
+                                ->label('Capture Photos')
                                 ->schema([
                                     TakePicture::make('capture')
                                         ->label('Capture')

@@ -17,7 +17,7 @@ class PatientHistoryVisibility
         'fungal_infection' => 'Fungal Infection',
         'patient_reports' => 'Patient Reports',
         'sketches' => 'Sketches',
-        'captures' => 'Captures',
+        'captures' => 'Capture Photos',
         'patient_files' => 'Patient Files',
     ];
 

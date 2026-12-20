@@ -128,7 +128,7 @@
         $detailButtons['sketches'] = 'Sketches';
     }
     if ($captures->isNotEmpty()) {
-        $detailButtons['captures'] = 'Captures';
+        $detailButtons['captures'] = 'Capture Photos';
     }
     if ($patientFiles->isNotEmpty()) {
         $detailButtons['patient_files'] = 'Patient Files';
@@ -346,7 +346,7 @@
                         <span x-show="detailModal === 'fungal_infection'">Fungal Infection</span>
                         <span x-show="detailModal === 'patient_reports'">Patient Reports</span>
                         <span x-show="detailModal === 'sketches'">Sketches</span>
-                        <span x-show="detailModal === 'captures'">Captures</span>
+                        <span x-show="detailModal === 'captures'">Capture Photos</span>
                         <span x-show="detailModal === 'patient_files'">Patient Files</span>
                     </h3>
                     <button
